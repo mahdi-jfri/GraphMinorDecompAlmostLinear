@@ -1,0 +1,1924 @@
+module
+
+public import MinorDecomp.Wall.FlatTransAlgoColumnLabels
+public import MinorDecomp.Wall.FlatTransAlgoNativeNoLinkage
+public import MinorDecomp.Wall.FlatTransAlgoSubregionNoLinkage
+public import MinorDecomp.Wall.FlatTransAlgoCutColumns
+public import MinorDecomp.Wall.FlatTransAlgoForestLoop
+public import MinorDecomp.Wram.ComponentsOff
+
+/-!
+# Mathematical verification of the two-pass Word-RAM jump elimination (`[GSW, Lemma 6.6]`)
+
+This file proves the pure soundness of the native Word-RAM two-pass jump elimination used in
+`[GSW, Lemma 7.1]` (`find_flat_transaction`):
+
+1. **Pass 1 preconditions (`flatPass1_pre`):** on `H₁ = inducedGraph S.graph M_CI0` with gathered
+   column labels `labels₁`, all preconditions of `flatForestSearchSpec` hold, including the
+   no-linkage condition for `q = p ^ 3` (`D.flatNative_no_family_linkage`).
+2. **Pass 2 preconditions (`flatPass2_pre`):** lifting Pass 1's cut `Z₁` through `origV₁`,
+   deleting `Z₁` from `M_CI0`, and renumbering the `w_sub` unblocked columns via `flatSurvColMap`
+   satisfies all preconditions of `flatForestSearchSpec` on `H₂ = inducedGraph S.graph M_CI0_1`
+   (`D.flatNativeSubregion_no_family_linkage` + `flatForest_cut_disjoint_unblocked`).
+3. **Pass 3 (`𝒴₃` via `compOff`) and full postcondition (`flatJumpElim_post`):** running `compOff`
+   on `H₃ = inducedGraph S.graph (M_CI0 \ (Z₁ ∪ Z₂))` off the surviving columns `X_rem`, marking
+   every column in `N_comp(c)` for components `c` hit by `⋃_{i ∈ 𝒴₁} innerHVerts i`, produces
+   `Z = Z₁ ∪ Z₂` (`|Z| < 8 p^3`, `Z ⊆ CI0.verts`) and `𝒴` (`|𝒴| < 96 p^3`) such that:
+   - every `i ∉ 𝒴` has `D.innerHVerts i` and `(D.pO i).verts` disjoint from `Z`;
+   - every `Z`-avoiding `D.innerHVerts`-jump `J` in `CI0` between `SeqIndep i₁ i₂` satisfies
+     `i₁ ∈ 𝒴 ∧ i₂ ∈ 𝒴`.
+-/
+
+namespace MinorDecomp.Wall
+
+open MinorDecomp.Wram
+
+@[expose] public section
+
+/-! ## Pure array models matching the Word-RAM helper loops -/
+
+/-- Lift a native vertex mask `mask` on `inducedGraph G base` back to `0 .. n - 1` via `origV`. -/
+def flatLiftMaskPrefix (n : ℕ) (origV mask : List ℕ) : ℕ → List ℕ
+  | 0 => List.replicate n 0
+  | i + 1 =>
+    let prev := flatLiftMaskPrefix n origV mask i
+    if mask.getD i 0 ≠ 0 then prev.set (origV.getD i 0) 1 else prev
+
+def flatLiftMask (n : ℕ) (origV mask : List ℕ) : List ℕ :=
+  flatLiftMaskPrefix n origV mask origV.length
+
+theorem flatLiftMaskPrefix_length (n : ℕ) (origV mask : List ℕ) (k : ℕ) :
+    (flatLiftMaskPrefix n origV mask k).length = n := by
+  induction k with
+  | zero => simp [flatLiftMaskPrefix]
+  | succ k ih => simp only [flatLiftMaskPrefix]; split_ifs <;> simp [ih]
+
+theorem flatLiftMask_length (n : ℕ) (origV mask : List ℕ) :
+    (flatLiftMask n origV mask).length = n :=
+  flatLiftMaskPrefix_length n origV mask origV.length
+
+theorem flatLiftMaskPrefix_getD_ne_zero_iff (n : ℕ) (origV mask : List ℕ) (k : ℕ)
+    (hbound : ∀ i < k, origV.getD i 0 < n) {v : ℕ} (hv : v < n) :
+    (flatLiftMaskPrefix n origV mask k).getD v 0 ≠ 0 ↔
+      ∃ i < k, mask.getD i 0 ≠ 0 ∧ origV.getD i 0 = v := by
+  induction k with
+  | zero =>
+    rw [flatLiftMaskPrefix, List.getD_replicate 0 hv]; simp
+  | succ k ih =>
+    simp only [flatLiftMaskPrefix]
+    have hlen := flatLiftMaskPrefix_length n origV mask k
+    have hbk : ∀ i < k, origV.getD i 0 < n := fun i hi => hbound i (by omega)
+    split_ifs with hm
+    · by_cases heq : origV.getD k 0 = v
+      · rw [heq, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hv),
+          List.getElem_set_self]
+        exact ⟨fun _ => ⟨k, Nat.lt_succ_self k, hm, heq⟩, fun _ => one_ne_zero⟩
+      · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hv),
+          List.getElem_set_ne heq, ← List.getD_eq_getElem _ 0 (by omega), ih hbk]
+        constructor
+        · rintro ⟨i, hi, h1, h2⟩; exact ⟨i, by omega, h1, h2⟩
+        · rintro ⟨i, hi, h1, h2⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
+          · exact ⟨i, hlt, h1, h2⟩
+          · exact (heq h2).elim
+    · rw [ih hbk]
+      constructor
+      · rintro ⟨i, hi, h1, h2⟩; exact ⟨i, by omega, h1, h2⟩
+      · rintro ⟨i, hi, h1, h2⟩
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
+        · exact ⟨i, hlt, h1, h2⟩
+        · exact (hm h1).elim
+
+theorem flatLiftMask_getD_ne_zero_iff (n : ℕ) (origV mask : List ℕ)
+    (hbound : ∀ i < origV.length, origV.getD i 0 < n) {v : ℕ} (hv : v < n) :
+    (flatLiftMask n origV mask).getD v 0 ≠ 0 ↔
+      ∃ i < origV.length, mask.getD i 0 ≠ 0 ∧ origV.getD i 0 = v :=
+  flatLiftMaskPrefix_getD_ne_zero_iff n origV mask origV.length hbound hv
+
+/-- Set difference `a \ b` of two vertex mark arrays (`n` words). -/
+def flatDiffMask (n : ℕ) (a b : List ℕ) : List ℕ :=
+  List.ofFn fun i : Fin n => if a.getD i.1 0 ≠ 0 ∧ b.getD i.1 0 = 0 then 1 else 0
+
+theorem flatDiffMask_length (n : ℕ) (a b : List ℕ) : (flatDiffMask n a b).length = n := by
+  simp [flatDiffMask]
+
+theorem flatDiffMask_getD_ne_zero_iff (n : ℕ) (a b : List ℕ) {v : ℕ} (hv : v < n) :
+    (flatDiffMask n a b).getD v 0 ≠ 0 ↔ a.getD v 0 ≠ 0 ∧ b.getD v 0 = 0 := by
+  rw [List.getD_eq_getElem _ _ (by simp [flatDiffMask, hv])]
+  simp only [flatDiffMask, List.getElem_ofFn]
+  split_ifs with h
+  · exact ⟨fun _ => h, fun _ => one_ne_zero⟩
+  · exact ⟨fun hc => (hc rfl).elim, fun hp => (h hp).elim⟩
+
+/-- Union `a ∪ b` of two vertex mark arrays (`n` words). -/
+def flatUnionMask (n : ℕ) (a b : List ℕ) : List ℕ :=
+  List.ofFn fun i : Fin n => if a.getD i.1 0 ≠ 0 ∨ b.getD i.1 0 ≠ 0 then 1 else 0
+
+theorem flatUnionMask_length (n : ℕ) (a b : List ℕ) : (flatUnionMask n a b).length = n := by
+  simp [flatUnionMask]
+
+theorem flatUnionMask_getD_ne_zero_iff (n : ℕ) (a b : List ℕ) {v : ℕ} (hv : v < n) :
+    (flatUnionMask n a b).getD v 0 ≠ 0 ↔ a.getD v 0 ≠ 0 ∨ b.getD v 0 ≠ 0 := by
+  rw [List.getD_eq_getElem _ _ (by simp [flatUnionMask, hv])]
+  simp only [flatUnionMask, List.getElem_ofFn]
+  split_ifs with h
+  · exact ⟨fun _ => h, fun _ => one_ne_zero⟩
+  · exact ⟨fun hc => (hc rfl).elim, fun hp => (h hp).elim⟩
+
+/-- Number of unblocked columns `< k` in `blocked`. -/
+def flatSurvCount (blocked : List ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k + 1 => flatSurvCount blocked k + if blocked.getD k 0 = 0 then 1 else 0
+
+theorem flatSurvCount_mono (blocked : List ℕ) {a b : ℕ} (h : a ≤ b) :
+    flatSurvCount blocked a ≤ flatSurvCount blocked b := by
+  induction b with
+  | zero =>
+    have ha : a = 0 := by omega
+    subst ha; exact le_rfl
+  | succ b ih =>
+    rcases Nat.eq_or_lt_of_le h with rfl | hlt
+    · exact le_rfl
+    · exact (ih (by omega)).trans (Nat.le_add_right _ _)
+
+theorem flatSurvCount_strict_of_zero (blocked : List ℕ) {a b : ℕ} (hab : a < b)
+    (ha : blocked.getD a 0 = 0) :
+    flatSurvCount blocked a < flatSurvCount blocked b := by
+  have h1 : flatSurvCount blocked a + 1 = flatSurvCount blocked (a + 1) := by
+    rw [flatSurvCount, ite_eq_left ha]
+  have h2 := flatSurvCount_mono blocked (show a + 1 ≤ b by omega)
+  omega
+
+theorem flatSurvCount_eq_card_filter (blocked : List ℕ) (w : ℕ) :
+    flatSurvCount blocked w =
+      ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 = 0).card := by
+  induction w with
+  | zero => simp [flatSurvCount]
+  | succ w ih =>
+    simp only [flatSurvCount, ih]
+    let f : Fin w → Fin (w + 1) := Fin.castSucc
+    have hf : Function.Injective f := Fin.castSucc_injective w
+    let S0 := ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 = 0).image f
+    have hcard0 : S0.card = ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 = 0).card :=
+      Finset.card_image_of_injective _ hf
+    let S1 := (Finset.univ : Finset (Fin (w + 1))).filter fun j => blocked.getD j.1 0 = 0
+    have hnot : (Fin.last w) ∉ S0 := by
+      intro hmem; rcases Finset.mem_image.mp hmem with ⟨j, _, hj⟩
+      have := congrArg Fin.val hj; simp [f] at this; omega
+    split_ifs with hz
+    · have heq : S1 = insert (Fin.last w) S0 := by
+        ext j; simp only [S1, S0, Finset.mem_filter, Finset.mem_univ, true_and,
+          Finset.mem_insert, Finset.mem_image]
+        constructor
+        · intro hj
+          by_cases hlast : j.1 = w
+          · left; exact Fin.ext hlast
+          · right; refine ⟨⟨j.1, by omega⟩, hj, Fin.ext rfl⟩
+        · rintro (rfl | ⟨k, hk, rfl⟩)
+          · exact hz
+          · exact hk
+      change _ + 1 = S1.card
+      rw [heq, Finset.card_insert_of_notMem hnot, hcard0]
+    · have heq : S1 = S0 := by
+        ext j; simp only [S1, S0, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+        constructor
+        · intro hj
+          have hne : j.1 ≠ w := fun h => hz (h ▸ hj)
+          exact ⟨⟨j.1, by omega⟩, hj, Fin.ext rfl⟩
+        · rintro ⟨k, hk, rfl⟩; exact hk
+      change _ + 0 = S1.card
+      rw [heq, hcard0, Nat.add_zero]
+
+theorem flatSurvCount_add_blocked (blocked : List ℕ) (w : ℕ) :
+    flatSurvCount blocked w +
+      ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 ≠ 0).card = w := by
+  rw [flatSurvCount_eq_card_filter]
+  have hdisj : Disjoint
+      ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 = 0)
+      ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 ≠ 0) :=
+    Finset.disjoint_left.mpr fun j hj1 hj2 => (Finset.mem_filter.mp hj2).2 (Finset.mem_filter.mp hj1).2
+  have hunion :
+      ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 = 0) ∪
+      ((Finset.univ : Finset (Fin w)).filter fun j => blocked.getD j.1 0 ≠ 0) = Finset.univ := by
+    ext j; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    exact eq_or_ne _ _
+  rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
+
+/-- Column renumbering map `0 .. w - 1`: maps the `k`-th unblocked column to `k + 1`, and blocked
+columns to `0`. -/
+def flatSurvColMap (w : ℕ) (blocked : List ℕ) : List ℕ :=
+  List.ofFn fun i : Fin w => if blocked.getD i.1 0 = 0 then flatSurvCount blocked i.1 + 1 else 0
+
+theorem flatSurvColMap_length (w : ℕ) (blocked : List ℕ) : (flatSurvColMap w blocked).length = w := by
+  simp [flatSurvColMap]
+
+theorem flatSurvColMap_getD (w : ℕ) (blocked : List ℕ) {i : ℕ} (hi : i < w) :
+    (flatSurvColMap w blocked).getD i 0 =
+      if blocked.getD i 0 = 0 then flatSurvCount blocked i + 1 else 0 := by
+  rw [List.getD_eq_getElem _ _ (by simp [flatSurvColMap, hi])]
+  simp [flatSurvColMap]
+
+theorem flatSurvColMap_le (w : ℕ) (blocked : List ℕ) {i : ℕ} (hi : i < w) :
+    (flatSurvColMap w blocked).getD i 0 ≤ flatSurvCount blocked w := by
+  rw [flatSurvColMap_getD w blocked hi]
+  split_ifs with hz
+  · have := flatSurvCount_strict_of_zero blocked hi hz; omega
+  · omega
+
+/-- Existence of the strictly monotone enumeration `f₁ : Fin w_sub → Fin w` of unblocked columns
+inverting `flatSurvColMap w blocked`. -/
+theorem flatSurvColMap_exists_strictMono (w : ℕ) (blocked : List ℕ) :
+    ∃ f₁ : Fin (flatSurvCount blocked w) → Fin w,
+      StrictMono f₁ ∧
+      (∀ k, blocked.getD (f₁ k).1 0 = 0) ∧
+      (∀ (i : Fin w) (k : Fin (flatSurvCount blocked w)),
+        (flatSurvColMap w blocked).getD i.1 0 = k.1 + 1 ↔ i = f₁ k) ∧
+      (∀ i : Fin w, blocked.getD i.1 0 = 0 → ∃ k, f₁ k = i) := by
+  classical
+  have hex : ∀ k : Fin (flatSurvCount blocked w),
+      ∃ i : Fin w, blocked.getD i.1 0 = 0 ∧ flatSurvCount blocked i.1 = k.1 := by
+    intro k
+    have haux : ∀ m ≤ w, k.1 < flatSurvCount blocked m →
+        ∃ i < m, blocked.getD i 0 = 0 ∧ flatSurvCount blocked i = k.1 := by
+      intro m
+      induction m with
+      | zero => intro _ h; simp [flatSurvCount] at h
+      | succ m ih =>
+        intro hm hlt
+        simp only [flatSurvCount] at hlt
+        split_ifs at hlt with hz
+        · by_cases hkm : k.1 < flatSurvCount blocked m
+          · obtain ⟨i, hi, h1, h2⟩ := ih (by omega) hkm
+            exact ⟨i, by omega, h1, h2⟩
+          · exact ⟨m, Nat.lt_succ_self m, hz, by omega⟩
+        · obtain ⟨i, hi, h1, h2⟩ := ih (by omega) (by omega)
+          exact ⟨i, by omega, h1, h2⟩
+    obtain ⟨i, hi, h1, h2⟩ := haux w le_rfl k.2
+    exact ⟨⟨i, hi⟩, h1, h2⟩
+  choose f₁ hf₁_z hf₁_c using hex
+  have hf₁_mono : StrictMono f₁ := by
+    intro a b hab
+    by_contra hnot
+    have hle : (f₁ b).1 ≤ (f₁ a).1 := by omega
+    rcases Nat.eq_or_lt_of_le hle with heq | hlt
+    · have := hf₁_c a; have := hf₁_c b; rw [heq] at this; have : a.1 < b.1 := hab; omega
+    · have hst := flatSurvCount_strict_of_zero blocked hlt (hf₁_z b)
+      rw [hf₁_c b, hf₁_c a] at hst
+      have : a.1 < b.1 := hab; omega
+  refine ⟨f₁, hf₁_mono, hf₁_z, ?_, ?_⟩
+  · intro i k
+    rw [flatSurvColMap_getD w blocked i.2]
+    constructor
+    · intro h
+      by_cases hz : blocked.getD i.1 0 = 0
+      · rw [ite_eq_left hz] at h
+        have hci : flatSurvCount blocked i.1 = k.1 := by omega
+        by_contra hne
+        rcases lt_or_gt_of_ne (fun he => hne (Fin.ext he)) with hlt | hgt
+        · have := flatSurvCount_strict_of_zero blocked hlt hz
+          rw [hci, hf₁_c k] at this; omega
+        · have := flatSurvCount_strict_of_zero blocked hgt (hf₁_z k)
+          rw [hci, hf₁_c k] at this; omega
+      · rw [ite_eq_right hz] at h; omega
+    · rintro rfl
+      rw [ite_eq_left (hf₁_z k), hf₁_c k]
+  · intro i hz
+    have hlt : flatSurvCount blocked i.1 < flatSurvCount blocked w :=
+      flatSurvCount_strict_of_zero blocked i.2 hz
+    let k : Fin (flatSurvCount blocked w) := ⟨flatSurvCount blocked i.1, hlt⟩
+    refine ⟨k, ?_⟩
+    by_contra hne
+    rcases lt_or_gt_of_ne (fun he => hne (Fin.ext he)) with hlt' | hgt'
+    · have := flatSurvCount_strict_of_zero blocked hlt' (hf₁_z k)
+      rw [hf₁_c k] at this; dsimp [k] at this; omega
+    · have := flatSurvCount_strict_of_zero blocked hgt' hz
+      rw [hf₁_c k] at this; dsimp [k] at this; omega
+
+/-- Remap original vertex column labels through `colMap`. -/
+def flatRemapLabels (n : ℕ) (labels colMap : List ℕ) : List ℕ :=
+  List.ofFn fun v : Fin n =>
+    let lab := labels.getD v.1 0
+    if lab = 0 then 0 else colMap.getD (lab - 1) 0
+
+theorem flatRemapLabels_length (n : ℕ) (labels colMap : List ℕ) :
+    (flatRemapLabels n labels colMap).length = n := by
+  simp [flatRemapLabels]
+
+theorem flatRemapLabels_getD (n : ℕ) (labels colMap : List ℕ) {v : ℕ} (hv : v < n) :
+    (flatRemapLabels n labels colMap).getD v 0 =
+      let lab := labels.getD v 0
+      if lab = 0 then 0 else colMap.getD (lab - 1) 0 := by
+  rw [List.getD_eq_getElem _ _ (by simp [flatRemapLabels, hv])]
+  simp [flatRemapLabels]
+
+/-- Binary mark array on `H₃` marking vertices whose original column is unblocked in `blocked₁`. -/
+def flatUnblockedVertMask (n : ℕ) (origLab blocked₁ : List ℕ) : List ℕ :=
+  List.ofFn fun u : Fin n =>
+    let lab := origLab.getD u.1 0
+    if lab ≠ 0 ∧ blocked₁.getD (lab - 1) 0 = 0 then 1 else 0
+
+theorem flatUnblockedVertMask_length (n : ℕ) (origLab blocked₁ : List ℕ) :
+    (flatUnblockedVertMask n origLab blocked₁).length = n := by
+  simp [flatUnblockedVertMask]
+
+theorem flatUnblockedVertMask_getD_ne_zero_iff (n : ℕ) (origLab blocked₁ : List ℕ) {u : ℕ} (hu : u < n) :
+    (flatUnblockedVertMask n origLab blocked₁).getD u 0 ≠ 0 ↔
+      origLab.getD u 0 ≠ 0 ∧ blocked₁.getD (origLab.getD u 0 - 1) 0 = 0 := by
+  rw [List.getD_eq_getElem _ _ (by simp [flatUnblockedVertMask, hu])]
+  simp only [flatUnblockedVertMask, List.getElem_ofFn]
+  split_ifs with h
+  · exact ⟨fun _ => h, fun _ => one_ne_zero⟩
+  · exact ⟨fun hc => (hc rfl).elim, fun hp => (h hp).elim⟩
+
+/-! ## Helper: number of components hit by a simple path minus `Z` -/
+
+private lemma path_minus_Z_pieces_aux (compOf : ℕ → ℕ) (Z : Finset ℕ) :
+    ∀ (P : List ℕ), P.Nodup →
+      (∀ i (hi : i + 1 < P.length), P[i]'(by omega) ∉ Z → P[i + 1]'hi ∉ Z →
+        compOf (P[i]'(by omega)) = compOf (P[i + 1]'hi)) →
+      ∃ comps : Finset ℕ,
+        comps.card ≤ (P.toFinset ∩ Z).card +
+          (if P.head?.any (fun v => decide (v ∉ Z)) then 1 else 0) ∧
+        ∀ v ∈ P, v ∉ Z → compOf v ∈ comps := by
+  classical
+  intro P
+  induction P with
+  | nil =>
+    intro _ _
+    exact ⟨∅, by simp, fun _ h => by simp at h⟩
+  | cons a t ih =>
+    intro hnd hconsec
+    obtain ⟨hat, ht_nd⟩ := List.nodup_cons.mp hnd
+    have ht_consec : ∀ i (hi : i + 1 < t.length), t[i]'(by omega) ∉ Z → t[i + 1]'hi ∉ Z →
+        compOf (t[i]'(by omega)) = compOf (t[i + 1]'hi) :=
+      fun i hi h1 h2 => hconsec (i + 1) (by simp; omega) h1 h2
+    obtain ⟨comps, hcard, hmem⟩ := ih ht_nd ht_consec
+    by_cases haZ : a ∈ Z
+    · refine ⟨comps, ?_, fun v hv hvZ => ?_⟩
+      · have hnot : a ∉ t.toFinset ∩ Z := fun h => hat (List.mem_toFinset.mp (Finset.mem_inter.mp h).1)
+        have hins : (a :: t).toFinset ∩ Z = insert a (t.toFinset ∩ Z) := by
+          ext x; simp only [List.toFinset_cons, Finset.mem_inter, Finset.mem_insert]
+          constructor
+          · rintro ⟨rfl | hxt, hxZ⟩
+            · left; rfl
+            · right; exact ⟨hxt, hxZ⟩
+          · rintro (rfl | ⟨hxt, hxZ⟩)
+            · exact ⟨Or.inl rfl, haZ⟩
+            · exact ⟨Or.inr hxt, hxZ⟩
+        have hhead : ((a :: t).head?.any (fun v => decide (v ∉ Z))) = false := by
+          simp [haZ]
+        rw [hins, Finset.card_insert_of_notMem hnot, hhead]
+        split_ifs at hcard ⊢ <;> omega
+      · rcases List.mem_cons.mp hv with rfl | hvt
+        · exact (hvZ haZ).elim
+        · exact hmem v hvt hvZ
+    · have hinter : (a :: t).toFinset ∩ Z = t.toFinset ∩ Z := by
+        ext x; simp only [List.toFinset_cons, Finset.mem_inter, Finset.mem_insert]
+        constructor
+        · rintro ⟨rfl | hxt, hxZ⟩
+          · exact (haZ hxZ).elim
+          · exact ⟨hxt, hxZ⟩
+        · rintro ⟨hxt, hxZ⟩; exact ⟨Or.inr hxt, hxZ⟩
+      have hhead : ((a :: t).head?.any (fun v => decide (v ∉ Z))) = true := by
+        simp [haZ]
+      cases t with
+      | nil =>
+        refine ⟨{compOf a}, ?_, fun v hv _ => ?_⟩
+        · rw [hinter, hhead]; simp
+        · simp only [List.mem_singleton] at hv; subst hv; simp
+      | cons b t' =>
+        by_cases hbZ : b ∈ Z
+        · refine ⟨insert (compOf a) comps, ?_, fun v hv hvZ => ?_⟩
+          · have hthead : ((b :: t').head?.any (fun v => decide (v ∉ Z))) = false := by
+              simp [hbZ]
+            rw [hthead] at hcard
+            rw [hinter, hhead]
+            have := Finset.card_insert_le (compOf a) comps
+            simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hcard
+            simp only [↓reduceIte]
+            omega
+          · rcases List.mem_cons.mp hv with rfl | hvt
+            · exact Finset.mem_insert_self _ _
+            · exact Finset.mem_insert_of_mem (hmem v hvt hvZ)
+        · have hab : compOf a = compOf b := hconsec 0 (by simp) haZ hbZ
+          have hb_mem : compOf b ∈ comps := hmem b (List.mem_cons_self ..) hbZ
+          refine ⟨comps, ?_, fun v hv hvZ => ?_⟩
+          · have hthead : ((b :: t').head?.any (fun v => decide (v ∉ Z))) = true := by
+              simp [hbZ]
+            rw [hthead] at hcard
+            rw [hinter, hhead]
+            exact hcard
+          · rcases List.mem_cons.mp hv with rfl | hvt
+            · exact hab ▸ hb_mem
+            · exact hmem v hvt hvZ
+
+private lemma path_minus_Z_pieces (compOf : ℕ → ℕ) (Z : Finset ℕ)
+    {P : List ℕ} (hnd : P.Nodup)
+    (hconsec : ∀ i (hi : i + 1 < P.length), P[i]'(by omega) ∉ Z → P[i + 1]'hi ∉ Z →
+      compOf (P[i]'(by omega)) = compOf (P[i + 1]'hi)) :
+    ∃ comps : Finset ℕ,
+      comps.card ≤ (P.toFinset ∩ Z).card + 1 ∧
+      ∀ v ∈ P, v ∉ Z → compOf v ∈ comps := by
+  obtain ⟨comps, hcard, hmem⟩ := path_minus_Z_pieces_aux compOf Z P hnd hconsec
+  refine ⟨comps, ?_, hmem⟩
+  split_ifs at hcard <;> omega
+
+private lemma path_minus_Z_const (compOf : ℕ → ℕ) (Z : Finset ℕ) :
+    ∀ (P : List ℕ),
+      (∀ v ∈ P, v ∉ Z) →
+      (∀ i (hi : i + 1 < P.length), P[i]'(by omega) ∉ Z → P[i + 1]'hi ∉ Z →
+        compOf (P[i]'(by omega)) = compOf (P[i + 1]'hi)) →
+      ∀ u ∈ P, ∀ v ∈ P, compOf u = compOf v := by
+  intro P
+  induction P with
+  | nil => intro _ _ _ hu; simp at hu
+  | cons a t ih =>
+    intro hnoZ hconsec u hu v hv
+    have ht_noZ : ∀ x ∈ t, x ∉ Z := fun x hx => hnoZ x (List.mem_cons_of_mem _ hx)
+    have ht_consec : ∀ i (hi : i + 1 < t.length), t[i]'(by omega) ∉ Z → t[i + 1]'hi ∉ Z →
+        compOf (t[i]'(by omega)) = compOf (t[i + 1]'hi) :=
+      fun i hi h1 h2 => hconsec (i + 1) (by simp; omega) h1 h2
+    have hconst_t := ih ht_noZ ht_consec
+    cases t with
+    | nil =>
+      simp only [List.mem_singleton] at hu hv; rw [hu, hv]
+    | cons b t' =>
+      have hab : compOf a = compOf b :=
+        hconsec 0 (by simp) (hnoZ a (List.mem_cons_self ..)) (ht_noZ b (List.mem_cons_self ..))
+      rcases List.mem_cons.mp hu with rfl | hut <;> rcases List.mem_cons.mp hv with rfl | hvt
+      · rfl
+      · exact hab.trans (hconst_t b (List.mem_cons_self ..) v hvt)
+      · exact (hconst_t u hut b (List.mem_cons_self ..)).trans hab.symm
+      · exact hconst_t u hut v hvt
+
+/-! ## Component-count bound for `D.innerHVerts i \ Z` -/
+
+private lemma cycle_adj_rot_local {G : Graph} {C : Cycle} (hC : C.IsCycleIn G)
+    (hL2 : 2 ≤ C.verts.length) (rot k : ℕ) :
+    let L := C.verts.length
+    G.adj.Adj ((C.verts.rotate rot)[k % L]'(by rw [List.length_rotate]; exact Nat.mod_lt _ hC.1))
+      ((C.verts.rotate rot)[(k + 1) % L]'(by rw [List.length_rotate]; exact Nat.mod_lt _ hC.1)) := by
+  intro L
+  have hL : 0 < L := hC.1
+  have hmod1 : (k % L + rot) % L = (k + rot) % L := by rw [Nat.mod_add_mod]
+  have hmod2 : ((k + 1) % L + rot) % L = ((k + rot) % L + 1) % L := by
+    rw [Nat.mod_add_mod, Nat.mod_add_mod]; congr 1; omega
+  rw [List.getElem_rotate, List.getElem_rotate]
+  have hge1 : C.verts[(k % L + rot) % L]'(Nat.mod_lt _ hL) = C.verts[(k + rot) % L]'(Nat.mod_lt _ hL) := by congr 1
+  have hge2 : C.verts[((k + 1) % L + rot) % L]'(Nat.mod_lt _ hL) =
+      C.verts[((k + rot) % L + 1) % L]'(Nat.mod_lt _ hL) := by congr 1
+  rw [hge1, hge2]
+  let idx : Fin C.edges.length := ⟨(k + rot) % L, by rw [hC.2.1]; exact Nat.mod_lt _ hL⟩
+  have hlt := hC.edge_lt idx
+  have hjoin := hC.edge_joins idx
+  have hne : C.verts[(k + rot) % L]'(Nat.mod_lt _ hL) ≠ C.verts[((k + rot) % L + 1) % L]'(Nat.mod_lt _ hL) := by
+    intro heq
+    have hidx := (hC.2.2.1.getElem_inj_iff).mp heq
+    have hm := Nat.mod_lt (k + rot) hL
+    by_cases hlast : (k + rot) % L + 1 < L
+    · rw [Nat.mod_eq_of_lt hlast] at hidx; omega
+    · have : (k + rot) % L + 1 = L := by omega
+      rw [this, Nat.mod_self] at hidx; omega
+  exact ⟨hne, G.edge ⟨C.edges[idx], hlt⟩, List.getElem_mem hlt, hjoin⟩
+
+private lemma path_adj_step_local {G : Graph} {V E : Set ℕ} {P : Path}
+    (hP : P.IsPathIn G V E) (k : ℕ) (hk : k + 1 < P.verts.length) :
+    G.adj.Adj (P.verts[k]'(by omega)) (P.verts[k + 1]'hk) := by
+  have he : k < P.edges.length := by have := hP.2.2.1; omega
+  obtain ⟨hm, _, hj⟩ := hP.2.2.2.2 ⟨k, he⟩
+  rw [List.getD_eq_getElem _ _ (by omega : k < P.verts.length),
+      List.getD_eq_getElem _ _ hk] at hj
+  have hne : P.verts[k]'(by omega) ≠ P.verts[k + 1]'hk := fun h => by
+    have := (hP.2.1.getElem_inj_iff).mp h; omega
+  exact ⟨hne, G.edge ⟨P.edges[k]'he, hm⟩, List.getElem_mem hm, hj⟩
+
+/-- Removing `Z` splits one column `D.innerHVerts i` into at most
+`1 + 3 * |(D.flatInnerColumnVerts i) ∩ Z|` values of any component map `compOf` that is constant
+across `S.graph`-edges inside `D.innerHVerts i \ Z`. -/
+theorem innerHVerts_minus_Z_comp_bound
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    (i : Fin w) (Z : Finset ℕ) (compOf : ℕ → ℕ)
+    (hcomp : ∀ u v, u ∈ D.innerHVerts i → v ∈ D.innerHVerts i →
+      u ∉ Z → v ∉ Z → S.graph.adj.Adj u v → compOf u = compOf v) :
+    ((D.flatInnerColumnVerts i \ Z).image compOf).card ≤
+      1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card := by
+  classical
+  let r0 : Fin s := ⟨0, hs⟩
+  let ov := (D.ringCyc r0).verts.rotate (D.rot r0)
+  let P1 := (pathSlice (D.pO i) (D.xLo i r0) (D.yHi i r0)
+    (by have := D.hxy_ord i r0; omega) (D.hxy_ord i r0).2.2.2.2).verts
+  let qX : Fin (2 * w) := ⟨i.1, by omega⟩
+  let qY : Fin (2 * w) := ⟨2 * w - 1 - i.1, by omega⟩
+  let P2 := D.ring0Arc qX
+  let P3 := D.ring0Arc qY
+  have hP1_sub : ∀ v ∈ P1, v ∈ D.innerHVerts i := fun v hv => Or.inl hv
+  have hP2_sub : ∀ v ∈ P2, v ∈ D.innerHVerts i := fun v hv => Or.inr (Or.inl hv)
+  have hP3_sub : ∀ v ∈ P3, v ∈ D.innerHVerts i := fun v hv => Or.inr (Or.inr hv)
+  have hS_eq : D.flatInnerColumnVerts i = P1.toFinset ∪ P2.toFinset ∪ P3.toFinset := by
+    ext v
+    simp only [D.mem_flatInnerColumnVerts, Finset.mem_union, List.mem_toFinset]
+    constructor
+    · rintro ⟨_, h1 | h2 | h3⟩
+      · exact Or.inl (Or.inl h1)
+      · exact Or.inl (Or.inr h2)
+      · exact Or.inr h3
+    · rintro ((h1 | h2) | h3)
+      · have hlt : v < S.graph.n := by
+          rcases (pathSlice_verts_mem _ _ _).mp h1 with ⟨k, _, _, hk, rfl⟩
+          exact (D.hpO_path i).1.2.2.2.1 _ (List.getElem_mem hk)
+        exact ⟨hlt, Or.inl h1⟩
+      · have hlt : v < S.graph.n := by
+          rcases List.mem_ofFn.mp h2 with ⟨d, rfl⟩
+          exact (hN.grounded r0).1.2.2.2.2.1 _
+            ((D.hringCyc_verts r0 _).mp (List.mem_rotate.mp (List.getElem_mem _)))
+        exact ⟨hlt, Or.inr (Or.inl h2)⟩
+      · have hlt : v < S.graph.n := by
+          rcases List.mem_ofFn.mp h3 with ⟨d, rfl⟩
+          exact (hN.grounded r0).1.2.2.2.2.1 _
+            ((D.hringCyc_verts r0 _).mp (List.mem_rotate.mp (List.getElem_mem _)))
+        exact ⟨hlt, Or.inr (Or.inr h3)⟩
+  have hP1_nd : P1.Nodup := by
+    have hnd := (D.hpO_path i).1.2.1
+    rw [List.nodup_iff_injective_getElem]
+    intro a b hab
+    have h1 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
+      (by have := D.hxy_ord i r0; omega) (D.hxy_ord i r0).2.2.2.2 a.1 a.2
+    have h2 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
+      (by have := D.hxy_ord i r0; omega) (D.hxy_ord i r0).2.2.2.2 b.1 b.2
+    change P1[a.1]'a.2 = P1[b.1]'b.2 at hab
+    rw [h1, h2] at hab
+    have := (hnd.getElem_inj_iff).mp hab
+    exact Fin.ext (by omega)
+  have hov_nd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r0).2.2.1
+  have hring_nd : ∀ q : Fin (2 * w), (D.ring0Arc q).Nodup := by
+    intro q; unfold OrthTransData.ring0Arc
+    rw [List.nodup_ofFn]; intro a b hab
+    have := (hov_nd.getElem_inj_iff).mp hab
+    exact Fin.ext (by omega)
+  have hP2_nd : P2.Nodup := hring_nd qX
+  have hP3_nd : P3.Nodup := hring_nd qY
+  have hL2 : 2 ≤ (D.ringCyc r0).verts.length := by
+    have hw := D.hw_pos
+    have hst := D.hc_strict r0 (show (⟨0, by omega⟩ : Fin (2 * w)) < ⟨1, by omega⟩ from
+      Fin.mk_lt_mk.mpr (by omega))
+    have hb := D.hc_bounds r0 ⟨1, by omega⟩
+    omega
+  have hP1_consec : ∀ k (hk : k + 1 < P1.length), P1[k]'(by omega) ∉ Z → P1[k + 1]'hk ∉ Z →
+      compOf (P1[k]'(by omega)) = compOf (P1[k + 1]'hk) := by
+    intro k hk h1 h2
+    have hlen : P1.length = D.yHi i r0 - D.xLo i r0 + 1 := pathSlice_length ..
+    have he1 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
+      (by have := D.hxy_ord i r0; omega) (D.hxy_ord i r0).2.2.2.2 k (by omega : k < P1.length)
+    have he2 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
+      (by have := D.hxy_ord i r0; omega) (D.hxy_ord i r0).2.2.2.2 (k + 1) hk
+    have hadj : S.graph.adj.Adj (P1[k]'(by omega)) (P1[k + 1]'hk) := by
+      rw [he1, he2]
+      have hidx : D.xLo i r0 + k + 1 < (D.pO i).verts.length := by
+        have := (D.hxy_ord i r0).2.2.2.2; omega
+      have hstep := path_adj_step_local (D.hpO_path i).1 (D.xLo i r0 + k) hidx
+      simpa only [Nat.add_assoc] using hstep
+    exact hcomp _ _ (hP1_sub _ (List.getElem_mem _)) (hP1_sub _ (List.getElem_mem _)) h1 h2 hadj
+  have hring_consec : ∀ q : Fin (2 * w), (∀ v ∈ D.ring0Arc q, v ∈ D.innerHVerts i) →
+      ∀ k (hk : k + 1 < (D.ring0Arc q).length),
+        (D.ring0Arc q)[k]'(by omega) ∉ Z → (D.ring0Arc q)[k + 1]'hk ∉ Z →
+        compOf ((D.ring0Arc q)[k]'(by omega)) = compOf ((D.ring0Arc q)[k + 1]'hk) := by
+    intro q hsub k hk h1 h2
+    have hlt_len : D.cLo r0 q + k + 1 < (D.ringCyc r0).verts.length := by
+      unfold OrthTransData.ring0Arc at hk; simp only [List.length_ofFn] at hk
+      have hb := D.hc_bounds r0 q
+      split_ifs at hk with hq1
+      · have hs' := D.hc_strict r0 (show q < ⟨q.1 + 1, hq1⟩ from Fin.mk_lt_mk.mpr (by omega))
+        have hb2 := D.hc_bounds r0 ⟨q.1 + 1, hq1⟩; dsimp only [r0] at *; omega
+      · dsimp only [r0] at *; omega
+    have hadj_rot := cycle_adj_rot_local (D.hringCyc_isCycle r0) hL2 (D.rot r0) (D.cLo r0 q + k)
+    simp only [Nat.mod_eq_of_lt (by omega : D.cLo r0 q + k < (D.ringCyc r0).verts.length),
+      Nat.mod_eq_of_lt hlt_len] at hadj_rot
+    have hget1 : (D.ring0Arc q)[k]'(by omega) = ov[D.cLo r0 q + k]'(by rw [List.length_rotate]; omega) := by
+      simp only [OrthTransData.ring0Arc, List.getElem_ofFn]; rfl
+    have hget2 : (D.ring0Arc q)[k + 1]'hk = ov[D.cLo r0 q + k + 1]'(by rw [List.length_rotate]; omega) := by
+      simp only [OrthTransData.ring0Arc, List.getElem_ofFn]; congr 1
+    have hadj : S.graph.adj.Adj ((D.ring0Arc q)[k]'(by omega)) ((D.ring0Arc q)[k + 1]'hk) := by
+      rw [hget1, hget2]; exact hadj_rot
+    exact hcomp _ _ (hsub _ (List.getElem_mem _)) (hsub _ (List.getElem_mem _)) h1 h2 hadj
+  have hP2_consec := hring_consec qX hP2_sub
+  have hP3_consec := hring_consec qY hP3_sub
+  -- `P2` and `P3` are disjoint
+  have hP23_disj : Disjoint P2.toFinset P3.toFinset := by
+    refine Finset.disjoint_left.mpr fun v hv2 hv3 => ?_
+    rw [List.mem_toFinset] at hv2 hv3
+    dsimp only [P2, P3] at hv2 hv3
+    unfold OrthTransData.ring0Arc at hv2 hv3
+    rcases List.mem_ofFn.mp hv2 with ⟨d2, rfl⟩
+    rcases List.mem_ofFn.mp hv3 with ⟨d3, h3⟩
+    have hidx := (hov_nd.getElem_inj_iff).mp h3
+    have hqX1 : qX.1 + 1 < 2 * w := by dsimp only [qX]; omega
+    have hd2 := d2.2
+    split_ifs at hd2
+    have hle : D.cLo r0 ⟨qX.1 + 1, hqX1⟩ ≤ D.cLo r0 qY := by
+      by_cases he : qX.1 + 1 = qY.1
+      · have : (⟨qX.1 + 1, hqX1⟩ : Fin (2 * w)) = qY := Fin.ext he; rw [this]
+      · have hlt_q : (⟨qX.1 + 1, hqX1⟩ : Fin (2 * w)) < qY := by
+          apply Fin.lt_def.mpr
+          have h1 : qX.1 = i.1 := rfl
+          have h2 : qY.1 = 2 * w - 1 - i.1 := rfl
+          have hi := i.2
+          change qX.1 + 1 < qY.1
+          omega
+        have hs' := D.hc_strict r0 hlt_q
+        have hb := D.hc_bounds r0 ⟨qX.1 + 1, hqX1⟩; omega
+    have hs0 := D.hc_strict r0 (show qX < ⟨qX.1 + 1, hqX1⟩ from Fin.lt_def.mpr (by dsimp only [qX]; omega))
+    have hb0 := D.hc_bounds r0 qX
+    dsimp only [r0] at *
+    omega
+  -- Common junction vertices `vx ∈ P1 ∩ P2` and `vy ∈ P1 ∩ P3` with `vx ≠ vy`
+  have hvx_lt : D.cLo r0 qX < ov.length := by
+    rw [List.length_rotate]; have := D.hc_bounds r0 qX; omega
+  have hvy_lt : D.cLo r0 qY < ov.length := by
+    rw [List.length_rotate]; have := D.hc_bounds r0 qY; omega
+  let vx := ov[D.cLo r0 qX]'hvx_lt
+  let vy := ov[D.cLo r0 qY]'hvy_lt
+  have hvx_P2 : vx ∈ P2 := by
+    unfold P2 OrthTransData.ring0Arc; rw [List.mem_ofFn]
+    exact ⟨⟨0, by omega⟩, by simp [vx, ov, r0]⟩
+  have hvy_P3 : vy ∈ P3 := by
+    unfold P3 OrthTransData.ring0Arc; rw [List.mem_ofFn]
+    exact ⟨⟨0, by omega⟩, by simp [vy, ov, r0]⟩
+  have hvx_P1 : vx ∈ P1 := by
+    obtain ⟨k, hk1, hk2, hklt, heq⟩ := (D.hc_mem_X r0 i vx).mpr
+      ⟨D.cLo r0 qX, le_rfl, (D.hc_bounds r0 qX).1, hvx_lt, rfl⟩
+    have ho := D.hxy_ord i r0
+    exact (pathSlice_verts_mem _ _ _).mpr ⟨k, hk1, by omega, hklt, heq⟩
+  have hvy_P1 : vy ∈ P1 := by
+    obtain ⟨k, hk1, hk2, hklt, heq⟩ := (D.hc_mem_Y r0 i vy).mpr
+      ⟨D.cLo r0 qY, le_rfl, (D.hc_bounds r0 qY).1, hvy_lt, rfl⟩
+    have ho := D.hxy_ord i r0
+    exact (pathSlice_verts_mem _ _ _).mpr ⟨k, by omega, hk2, hklt, heq⟩
+  have hvx_ne_vy : vx ≠ vy := fun h =>
+    Finset.disjoint_left.mp hP23_disj (List.mem_toFinset.mpr hvx_P2)
+      (List.mem_toFinset.mpr (h ▸ hvy_P3))
+  -- Cardinality sum `k1 + k2 + k3 ≤ 2 * k`
+  let k := (D.flatInnerColumnVerts i ∩ Z).card
+  let k1 := (P1.toFinset ∩ Z).card
+  let k2 := (P2.toFinset ∩ Z).card
+  let k3 := (P3.toFinset ∩ Z).card
+  have hk1_le : k1 ≤ k := by
+    apply Finset.card_le_card; rw [hS_eq]
+    intro x hx; rw [Finset.mem_inter] at hx ⊢
+    exact ⟨Finset.mem_union_left _ (Finset.mem_union_left _ hx.1), hx.2⟩
+  have hk23_le : k2 + k3 ≤ k := by
+    have hdisj : Disjoint (P2.toFinset ∩ Z) (P3.toFinset ∩ Z) :=
+      hP23_disj.mono Finset.inter_subset_left Finset.inter_subset_left
+    rw [← Finset.card_union_of_disjoint hdisj]
+    apply Finset.card_le_card; rw [hS_eq]
+    intro x hx
+    rcases Finset.mem_union.mp hx with h | h <;> rw [Finset.mem_inter] at h ⊢
+    · exact ⟨Finset.mem_union_left _ (Finset.mem_union_right _ h.1), h.2⟩
+    · exact ⟨Finset.mem_union_right _ h.1, h.2⟩
+  -- Case split on `k = 0`, `k = 1`, `2 ≤ k`
+  by_cases hk0 : k = 0
+  · have hnoZ : ∀ v ∈ D.flatInnerColumnVerts i, v ∉ Z := fun v hv hvZ => by
+      have hpos : 0 < k := Finset.card_pos.mpr ⟨v, Finset.mem_inter.mpr ⟨hv, hvZ⟩⟩
+      omega
+    have h1 := path_minus_Z_const compOf Z P1 (fun v hv => hnoZ v (by rw [hS_eq]; simp [hv])) hP1_consec
+    have h2 := path_minus_Z_const compOf Z P2 (fun v hv => hnoZ v (by rw [hS_eq]; simp [hv])) hP2_consec
+    have h3 := path_minus_Z_const compOf Z P3 (fun v hv => hnoZ v (by rw [hS_eq]; simp [hv])) hP3_consec
+    have hsub : (D.flatInnerColumnVerts i \ Z).image compOf ⊆ {compOf vx} := by
+      intro c hc
+      rcases Finset.mem_image.mp hc with ⟨v, hv, rfl⟩
+      have hvS := (Finset.mem_sdiff.mp hv).1
+      rw [hS_eq] at hvS
+      rw [Finset.mem_singleton]
+      rcases Finset.mem_union.mp hvS with h12 | hv3
+      · rcases Finset.mem_union.mp h12 with hv1 | hv2
+        · exact h1 v (List.mem_toFinset.mp hv1) vx hvx_P1
+        · exact h2 v (List.mem_toFinset.mp hv2) vx hvx_P2
+      · exact (h3 v (List.mem_toFinset.mp hv3) vy hvy_P3).trans (h1 vy hvy_P1 vx hvx_P1)
+    have hle := Finset.card_le_card hsub
+    simp only [Finset.card_singleton] at hle
+    change _ ≤ 1 + 3 * k; omega
+  · obtain ⟨C1, hC1_card, hC1_mem⟩ := path_minus_Z_pieces compOf Z hP1_nd hP1_consec
+    obtain ⟨C2, hC2_card, hC2_mem⟩ := path_minus_Z_pieces compOf Z hP2_nd hP2_consec
+    obtain ⟨C3, hC3_card, hC3_mem⟩ := path_minus_Z_pieces compOf Z hP3_nd hP3_consec
+    have hsub : (D.flatInnerColumnVerts i \ Z).image compOf ⊆ C1 ∪ C2 ∪ C3 := by
+      intro c hc
+      rcases Finset.mem_image.mp hc with ⟨v, hv, rfl⟩
+      obtain ⟨hvS, hvZ⟩ := Finset.mem_sdiff.mp hv
+      rw [hS_eq] at hvS
+      rcases Finset.mem_union.mp hvS with h12 | hv3
+      · rcases Finset.mem_union.mp h12 with hv1 | hv2
+        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (hC1_mem v (List.mem_toFinset.mp hv1) hvZ))
+        · exact Finset.mem_union_left _ (Finset.mem_union_right _ (hC2_mem v (List.mem_toFinset.mp hv2) hvZ))
+      · exact Finset.mem_union_right _ (hC3_mem v (List.mem_toFinset.mp hv3) hvZ)
+    have hle_u := Finset.card_le_card hsub
+    by_cases hk1 : k = 1
+    · have hnotboth : vx ∉ Z ∨ vy ∉ Z := by
+        by_contra hboth; push Not at hboth
+        have h2sub : ({vx, vy} : Finset ℕ) ⊆ D.flatInnerColumnVerts i ∩ Z := by
+          intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
+          rcases hx with rfl | rfl
+          · exact Finset.mem_inter.mpr ⟨by rw [hS_eq]; simp [hvx_P1], hboth.1⟩
+          · exact Finset.mem_inter.mpr ⟨by rw [hS_eq]; simp [hvy_P1], hboth.2⟩
+        have hcard2 := Finset.card_le_card h2sub
+        rw [Finset.card_pair hvx_ne_vy] at hcard2
+        change 2 ≤ k at hcard2; omega
+      rcases hnotboth with hvxZ | hvyZ
+      · have hinter_pos : 1 ≤ (C1 ∩ C2).card :=
+          Finset.card_pos.mpr ⟨compOf vx, Finset.mem_inter.mpr ⟨hC1_mem vx hvx_P1 hvxZ, hC2_mem vx hvx_P2 hvxZ⟩⟩
+        have hu12 := Finset.card_union_add_card_inter C1 C2
+        have hu123 := Finset.card_union_le (C1 ∪ C2) C3
+        change _ ≤ 1 + 3 * k; omega
+      · have hinter_pos : 1 ≤ (C1 ∩ C3).card :=
+          Finset.card_pos.mpr ⟨compOf vy, Finset.mem_inter.mpr ⟨hC1_mem vy hvy_P1 hvyZ, hC3_mem vy hvy_P3 hvyZ⟩⟩
+        have hu13 := Finset.card_union_add_card_inter C1 C3
+        have hcomm : C1 ∪ C2 ∪ C3 = (C1 ∪ C3) ∪ C2 := by ext x; simp only [Finset.mem_union]; tauto
+        rw [hcomm] at hle_u
+        have hu132 := Finset.card_union_le (C1 ∪ C3) C2
+        change _ ≤ 1 + 3 * k; omega
+    · have hk2 : 2 ≤ k := by omega
+      have hu12 := Finset.card_union_le C1 C2
+      have hu123 := Finset.card_union_le (C1 ∪ C2) C3
+      change _ ≤ 1 + 3 * k; omega
+
+/-! ## Pass 1 and Pass 2 preconditions -/
+
+/-- The `w` native inner columns in `H₁ = inducedGraph S.graph M_CI0` are nonempty and pairwise
+disjoint, so `w ≤ H₁.n`. -/
+theorem flatNativeInnerColumns_count_le
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    (M_CI0 : List ℕ)
+    (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts) :
+    w ≤ (inducedGraph S.graph M_CI0).n := by
+  classical
+  let H₁ := inducedGraph S.graph M_CI0
+  have hne : ∀ i : Fin w, ∃ u < H₁.n, (inducedOrigV S.graph M_CI0).getD u 0 ∈ D.innerHVerts i := by
+    intro i
+    obtain ⟨v, hv⟩ := D.flatInnerColumnVerts_nonempty i
+    obtain ⟨hvlt, hvcol⟩ := (D.mem_flatInnerColumnVerts i v).mp hv
+    have hvCI0 : v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts :=
+      ft_innerHVerts_sub_CI0 D i v hvcol
+    have hm : markPred M_CI0 v = true := by
+      simp only [markPred, decide_eq_true_eq]
+      exact (hM_CI0 v hvlt).mpr hvCI0
+    refine ⟨subNewId (markPred M_CI0) v, subNewId_lt hvlt hm, ?_⟩
+    rw [inducedOrigV, subOrigV_getD_subNewId hvlt hm]
+    exact hvcol
+  choose f hf_lt hf_col using hne
+  have hinj : Function.Injective (fun i : Fin w => (⟨f i, hf_lt i⟩ : Fin H₁.n)) := by
+    intro i j heq
+    have hfij : f i = f j := congrArg Fin.val heq
+    by_contra hne_ij
+    exact (ft_innerHVerts_disj_col D i j hne_ij _ (hf_col i)).2 (hfij ▸ hf_col j)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
+
+/-- Same column-count bound for Pass 2: if every column `f₁ k` (`k : Fin w_sub`) survives `M_sub`
+in full, then `w_sub ≤ (inducedGraph S.graph M_sub).n`. -/
+theorem flatNativeSubColumns_count_le
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    (M_sub : List ℕ) {w_sub : ℕ} (f₁ : Fin w_sub → Fin w) (hf₁ : StrictMono f₁)
+    (hkeep : ∀ k v, v < S.graph.n → v ∈ D.innerHVerts (f₁ k) → M_sub.getD v 0 ≠ 0) :
+    w_sub ≤ (inducedGraph S.graph M_sub).n := by
+  classical
+  let H₂ := inducedGraph S.graph M_sub
+  have hne : ∀ k : Fin w_sub, ∃ u < H₂.n, (inducedOrigV S.graph M_sub).getD u 0 ∈ D.innerHVerts (f₁ k) := by
+    intro k
+    obtain ⟨v, hv⟩ := D.flatInnerColumnVerts_nonempty (f₁ k)
+    obtain ⟨hvlt, hvcol⟩ := (D.mem_flatInnerColumnVerts (f₁ k) v).mp hv
+    have hm : markPred M_sub v = true := by
+      simp only [markPred, decide_eq_true_eq]
+      exact hkeep k v hvlt hvcol
+    refine ⟨subNewId (markPred M_sub) v, subNewId_lt hvlt hm, ?_⟩
+    rw [inducedOrigV, subOrigV_getD_subNewId hvlt hm]
+    exact hvcol
+  choose g hg_lt hg_col using hne
+  have hinj : Function.Injective (fun k : Fin w_sub => (⟨g k, hg_lt k⟩ : Fin H₂.n)) := by
+    intro a b heq
+    have hgab : g a = g b := congrArg Fin.val heq
+    by_contra hne_ab
+    have hne_f : f₁ a ≠ f₁ b := fun h => hne_ab (hf₁.injective h)
+    exact (ft_innerHVerts_disj_col D (f₁ a) (f₁ b) hne_f _ (hg_col a)).2 (hgab ▸ hg_col b)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
+
+/-- Helper building the empty-edge `FinSubgraph` on a native column vertex set for `flatConsecutiveFamily`. -/
+noncomputable def flatNativeColSubgraph (G : Graph) (marks : List ℕ) (K : Set ℕ) :
+    FinSubgraph (inducedGraph G marks).adj where
+  verts := flatNativeColumnVerts G marks K
+  adj := ⊥
+  le := bot_le
+  mem_of_adj := fun h => False.elim h
+
+/-- All graph/family/label preconditions of `flatForestSearchSpec` for Pass 1 on
+`H₁ = inducedGraph S.graph M_CI0`. -/
+theorem flatPass1_pre
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {p : ℕ} (hp : 5 ≤ p) (hps : p < s) (hw2 : 2 ≤ w)
+    (hnoKp : ¬ (completeGraph p).HasMinor S.graph)
+    (M_CI0 labels₁ : List ℕ)
+    (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts)
+    (hlab_len : labels₁.length = (inducedGraph S.graph M_CI0).n)
+    (hlab_val : ∀ u < (inducedGraph S.graph M_CI0).n,
+      labels₁.getD u 0 = D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD u 0) 0) :
+    let H₁ := inducedGraph S.graph M_CI0
+    let parts₁ : Fin w → Finset ℕ := fun i => flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i)
+    let 𝒜₁ := flatConsecutiveFamily hw2 (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i))
+    H₁.IsValid ∧ 0 < w ∧ labels₁.length = H₁.n ∧
+    (∀ u < H₁.n, labels₁.getD u 0 ≤ w) ∧
+    (∀ u < H₁.n, ∀ i : Fin w, u ∈ parts₁ i ↔ labels₁.getD u 0 = i.1 + 1) ∧
+    (∀ i j : Fin w, i ≠ j → Disjoint (parts₁ i) (parts₁ j)) ∧
+    (∀ X ∈ 𝒜₁, ∃ k : Fin (w - 1), X = parts₁ ⟨k.1, by omega⟩ ∪ parts₁ ⟨k.1 + 1, by omega⟩) ∧
+    (∀ u < H₁.n, labels₁.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜₁) ∧
+    (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H₁.adj 𝒜₁ ℛ ∧ ℛ.card = p ^ 3) ∧
+    w ≤ H₁.n := by
+  classical
+  intro H₁ parts₁ 𝒜₁
+  have hpart_iff : ∀ u < H₁.n, ∀ i : Fin w, u ∈ parts₁ i ↔ labels₁.getD u 0 = i.1 + 1 := by
+    intro u hu i
+    have horig_lt : (inducedOrigV S.graph M_CI0).getD u 0 < S.graph.n :=
+      (subOrigV_getD_lt_and_pred hu).1
+    rw [hlab_val u hu, D.flatInnerColumnLabels_eq_iff i horig_lt]
+    simp only [parts₁, flatNativeColumnVerts, Finset.mem_filter, Finset.mem_range]
+    exact ⟨fun h => h.2, fun h => ⟨hu, h⟩⟩
+  refine ⟨inducedGraph_isValid hS.1 M_CI0, D.hw_pos, hlab_len, ?_, hpart_iff, ?_, ?_, ?_, ?_,
+    flatNativeInnerColumns_count_le D M_CI0 hM_CI0⟩
+  · intro u hu
+    rw [hlab_val u hu]
+    exact D.flatInnerColumnLabels_le (subOrigV_getD_lt_and_pred hu).1
+  · intro i j hne
+    refine Finset.disjoint_left.mpr fun u hui huj => ?_
+    have hu : u < H₁.n := flatNativeColumnVerts_bounded S.graph M_CI0 _ hui
+    have h1 := (hpart_iff u hu i).mp hui
+    have h2 := (hpart_iff u hu j).mp huj
+    exact hne (Fin.ext (by omega))
+  · intro X hX
+    rcases Finset.mem_image.mp hX with ⟨k, _, rfl⟩
+    exact ⟨k, rfl⟩
+  · intro u hu
+    rw [flatConsecutiveFamily_union]
+    simp only [seqVerts, Finset.mem_biUnion, Finset.mem_univ, true_and, flatNativeColSubgraph]
+    constructor
+    · intro hne
+      have hle : labels₁.getD u 0 ≤ w := by
+        rw [hlab_val u hu]; exact D.flatInnerColumnLabels_le (subOrigV_getD_lt_and_pred hu).1
+      let i : Fin w := ⟨labels₁.getD u 0 - 1, by omega⟩
+      exact ⟨i, (hpart_iff u hu i).mpr (by dsimp [i]; omega)⟩
+    · rintro ⟨i, hui⟩
+      have heq := (hpart_iff u hu i).mp hui
+      omega
+  · exact D.flatNative_no_family_linkage hS hCyl hp hps hnoKp M_CI0 hM_CI0
+      (fun i => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)) (fun _ => rfl)
+      id strictMono_id hw2
+
+/-- All graph/family/label preconditions of `flatForestSearchSpec` for Pass 2 on
+`H₂ = inducedGraph S.graph M_2` with surviving columns `f₁ : Fin w_sub → Fin w`. -/
+theorem flatPass2_pre
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {p : ℕ} (hp : 5 ≤ p) (hps : p < s)
+    (hnoKp : ¬ (completeGraph p).HasMinor S.graph)
+    (M_2 blocked₁ labels₂ : List ℕ)
+    (hM_2_sub : ∀ v < S.graph.n, M_2.getD v 0 ≠ 0 →
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts)
+    {w_sub : ℕ} (hw_sub : 2 ≤ w_sub) (hw_sub_eq : w_sub = flatSurvCount blocked₁ w)
+    (f₁ : Fin w_sub → Fin w) (hf₁_mono : StrictMono f₁)
+    (hf₁_map : ∀ (i : Fin w) (k : Fin w_sub),
+      (flatSurvColMap w blocked₁).getD i.1 0 = k.1 + 1 ↔ i = f₁ k)
+    (hkeep : ∀ k v, v < S.graph.n → v ∈ D.innerHVerts (f₁ k) → M_2.getD v 0 ≠ 0)
+    (hlab_len : labels₂.length = (inducedGraph S.graph M_2).n)
+    (hlab_val : ∀ u < (inducedGraph S.graph M_2).n,
+      labels₂.getD u 0 =
+        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w blocked₁)).getD
+          ((inducedOrigV S.graph M_2).getD u 0) 0) :
+    let H₂ := inducedGraph S.graph M_2
+    let parts₂ : Fin w_sub → Finset ℕ := fun k => flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k))
+    let 𝒜₂ := flatConsecutiveFamily hw_sub (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k)))
+    H₂.IsValid ∧ 0 < w_sub ∧ labels₂.length = H₂.n ∧
+    (∀ u < H₂.n, labels₂.getD u 0 ≤ w_sub) ∧
+    (∀ u < H₂.n, ∀ k : Fin w_sub, u ∈ parts₂ k ↔ labels₂.getD u 0 = k.1 + 1) ∧
+    (∀ k₁ k₂ : Fin w_sub, k₁ ≠ k₂ → Disjoint (parts₂ k₁) (parts₂ k₂)) ∧
+    (∀ X ∈ 𝒜₂, ∃ k : Fin (w_sub - 1), X = parts₂ ⟨k.1, by omega⟩ ∪ parts₂ ⟨k.1 + 1, by omega⟩) ∧
+    (∀ u < H₂.n, labels₂.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜₂) ∧
+    (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H₂.adj 𝒜₂ ℛ ∧ ℛ.card = p ^ 3) ∧
+    w_sub ≤ H₂.n := by
+  classical
+  intro H₂ parts₂ 𝒜₂
+  have hle_lab : ∀ u < H₂.n, labels₂.getD u 0 ≤ w_sub := by
+    intro u hu
+    have horig_lt : (inducedOrigV S.graph M_2).getD u 0 < S.graph.n :=
+      (subOrigV_getD_lt_and_pred hu).1
+    rw [hlab_val u hu, flatRemapLabels_getD _ _ _ horig_lt]
+    dsimp only
+    split_ifs with hz
+    · omega
+    · have hle := D.flatInnerColumnLabels_le horig_lt
+      have hcm := flatSurvColMap_le w blocked₁
+        (show D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_2).getD u 0) 0 - 1 < w by omega)
+      omega
+  have hpart_iff : ∀ u < H₂.n, ∀ k : Fin w_sub, u ∈ parts₂ k ↔ labels₂.getD u 0 = k.1 + 1 := by
+    intro u hu k
+    have horig_lt : (inducedOrigV S.graph M_2).getD u 0 < S.graph.n :=
+      (subOrigV_getD_lt_and_pred hu).1
+    rw [hlab_val u hu, flatRemapLabels_getD _ _ _ horig_lt]
+    dsimp only
+    simp only [parts₂, flatNativeColumnVerts, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨_, hmem⟩
+      have heq := (D.flatInnerColumnLabels_eq_iff (f₁ k) horig_lt).mpr hmem
+      rw [heq]
+      simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
+      exact (hf₁_map (f₁ k) k).mpr rfl
+    · intro hEq
+      refine ⟨hu, ?_⟩
+      by_cases hz : D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_2).getD u 0) 0 = 0
+      · rw [ite_eq_left hz] at hEq; omega
+      · rw [ite_eq_right hz] at hEq
+        have hle := D.flatInnerColumnLabels_le horig_lt
+        let i : Fin w := ⟨D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_2).getD u 0) 0 - 1, by omega⟩
+        have hif : i = f₁ k := (hf₁_map i k).mp hEq
+        rw [← hif]
+        exact (D.flatInnerColumnLabels_eq_iff i horig_lt).mp (by dsimp [i]; omega)
+  refine ⟨inducedGraph_isValid hS.1 M_2, by omega, hlab_len, hle_lab, hpart_iff, ?_, ?_, ?_, ?_,
+    flatNativeSubColumns_count_le D M_2 f₁ hf₁_mono hkeep⟩
+  · intro k₁ k₂ hne
+    refine Finset.disjoint_left.mpr fun u hu1 hu2 => ?_
+    have hu : u < H₂.n := flatNativeColumnVerts_bounded S.graph M_2 _ hu1
+    have h1 := (hpart_iff u hu k₁).mp hu1
+    have h2 := (hpart_iff u hu k₂).mp hu2
+    exact hne (Fin.ext (by omega))
+  · intro X hX
+    rcases Finset.mem_image.mp hX with ⟨k, _, rfl⟩
+    exact ⟨k, rfl⟩
+  · intro u hu
+    rw [flatConsecutiveFamily_union]
+    simp only [seqVerts, Finset.mem_biUnion, Finset.mem_univ, true_and, flatNativeColSubgraph]
+    constructor
+    · intro hne
+      have hle := hle_lab u hu
+      let k : Fin w_sub := ⟨labels₂.getD u 0 - 1, by omega⟩
+      exact ⟨k, (hpart_iff u hu k).mpr (by dsimp [k]; omega)⟩
+    · rintro ⟨k, huk⟩
+      have heq := (hpart_iff u hu k).mp huk
+      omega
+  · exact D.flatNativeSubregion_no_family_linkage hS hCyl hp hps hnoKp M_2 hM_2_sub
+      (fun i => flatNativeColSubgraph S.graph M_2 (D.innerHVerts i)) (fun _ => rfl)
+      f₁ hf₁_mono hkeep hw_sub
+
+/-! ## Transporting simple paths into induced subgraphs as `SimpleGraph.Walk` -/
+
+private lemma inducedGraph_walk_of_list {G : Graph} (hG : G.IsValid) (M : List ℕ) :
+    ∀ (L : List ℕ), L.Nodup → ∀ (hne : L ≠ []),
+      (∀ k (hk : k + 1 < L.length), G.adj.Adj (L[k]'(by omega)) (L[k + 1]'hk)) →
+      (∀ v ∈ L, v < G.n) → (∀ v ∈ L, M.getD v 0 ≠ 0) →
+      ∃ p : (inducedGraph G M).adj.Walk
+          (subNewId (markPred M) (L[0]'(List.length_pos_of_ne_nil hne)))
+          (subNewId (markPred M) (L[L.length - 1]'(by have := List.length_pos_of_ne_nil hne; omega))),
+        p.IsPath ∧ p.length + 1 = L.length ∧
+        (∀ u ∈ p.support, u < (inducedGraph G M).n ∧
+          (inducedOrigV G M).getD u 0 ∈ L) ∧
+        (∀ u ∈ p.support,
+          u ≠ subNewId (markPred M) (L[0]'(List.length_pos_of_ne_nil hne)) →
+          u ≠ subNewId (markPred M) (L[L.length - 1]'(by have := List.length_pos_of_ne_nil hne; omega)) →
+          (inducedOrigV G M).getD u 0 ∈ pathInner L) := by
+  intro L
+  induction L with
+  | nil => intro _ hne; exact (hne rfl).elim
+  | cons a t ih =>
+    intro hnd _ hadj hlt hM
+    have ha_lt : a < G.n := hlt a (List.mem_cons_self ..)
+    have ha_m : markPred M a = true := by
+      simp only [markPred, decide_eq_true_eq]; exact hM a (List.mem_cons_self ..)
+    have ha_id_lt : subNewId (markPred M) a < (inducedGraph G M).n := subNewId_lt ha_lt ha_m
+    cases t with
+    | nil =>
+      refine ⟨SimpleGraph.Walk.nil, SimpleGraph.Walk.IsPath.nil, by simp, ?_, ?_⟩
+      · intro u hu
+        simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hu
+        subst hu
+        simp only [List.getElem_cons_zero]
+        exact ⟨ha_id_lt, by rw [inducedOrigV, subOrigV_getD_subNewId ha_lt ha_m]; simp⟩
+      · intro u hu hne0 _
+        simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hu
+        exact (hne0 hu).elim
+    | cons b t' =>
+      obtain ⟨hat, ht_nd⟩ := List.nodup_cons.mp hnd
+      have ht_ne : b :: t' ≠ [] := List.cons_ne_nil _ _
+      have ht_adj : ∀ k (hk : k + 1 < (b :: t').length),
+          G.adj.Adj ((b :: t')[k]'(by omega)) ((b :: t')[k + 1]'hk) :=
+        fun k hk => hadj (k + 1) (by simp only [List.length_cons] at hk ⊢; omega)
+      have ht_lt : ∀ v ∈ b :: t', v < G.n := fun v hv => hlt v (List.mem_cons_of_mem _ hv)
+      have ht_M : ∀ v ∈ b :: t', M.getD v 0 ≠ 0 := fun v hv => hM v (List.mem_cons_of_mem _ hv)
+      obtain ⟨pt, hpt_path, hpt_len, hpt_sup, _⟩ := ih ht_nd ht_ne ht_adj ht_lt ht_M
+      have hb_lt : b < G.n := ht_lt b (List.mem_cons_self ..)
+      have hb_m : markPred M b = true := by
+        simp only [markPred, decide_eq_true_eq]; exact ht_M b (List.mem_cons_self ..)
+      have hb_id_lt : subNewId (markPred M) b < (inducedGraph G M).n := subNewId_lt hb_lt hb_m
+      have hab_G : G.adj.Adj a b := hadj 0 (by simp)
+      have hab_H : (inducedGraph G M).adj.Adj (subNewId (markPred M) a) (subNewId (markPred M) b) := by
+        rw [inducedGraph_adj_iff hG M ha_id_lt hb_id_lt, inducedOrigV,
+          subOrigV_getD_subNewId ha_lt ha_m, subOrigV_getD_subNewId hb_lt hb_m]
+        exact hab_G
+      have hlast_eq : (a :: b :: t')[(a :: b :: t').length - 1]'(by simp) =
+          (b :: t')[(b :: t').length - 1]'(by simp) := by
+        simp only [List.length_cons, Nat.add_sub_cancel]; rfl
+      refine ⟨SimpleGraph.Walk.cons hab_H pt, ?_, ?_, ?_, ?_⟩
+      · refine SimpleGraph.Walk.IsPath.cons hpt_path ?_
+        intro hmem
+        have ha_in_t := (hpt_sup _ hmem).2
+        simp only [List.getElem_cons_zero] at ha_in_t
+        rw [inducedOrigV, subOrigV_getD_subNewId ha_lt ha_m] at ha_in_t
+        exact hat ha_in_t
+      · simp only [SimpleGraph.Walk.length_cons, List.length_cons] at hpt_len ⊢; omega
+      · intro u hu
+        simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hu
+        rcases hu with rfl | hut
+        · exact ⟨ha_id_lt, by simp only [List.getElem_cons_zero]; rw [inducedOrigV, subOrigV_getD_subNewId ha_lt ha_m]; simp⟩
+        · exact ⟨(hpt_sup u hut).1, List.mem_cons_of_mem _ (hpt_sup u hut).2⟩
+      · intro u hu hne0 hnel
+        simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hu
+        rcases hu with rfl | hut
+        · exact (hne0 rfl).elim
+        · have hu_lt := (hpt_sup u hut).1
+          have hu_in := (hpt_sup u hut).2
+          have horig_ne_a : (inducedOrigV G M).getD u 0 ≠ a := fun heq => hat (heq ▸ hu_in)
+          have horig_ne_last : (inducedOrigV G M).getD u 0 ≠ (b :: t')[(b :: t').length - 1]'(by simp) := by
+            intro heq
+            have hu_eq : u = subNewId (markPred M) ((b :: t')[(b :: t').length - 1]'(by simp)) := by
+              rw [← heq, inducedOrigV, subNewId_subOrigV_getD hu_lt]
+            exact hnel (hu_eq.trans (by rw [hlast_eq]))
+          -- Membership in `pathInner (a :: b :: t')` = `(b :: t').dropLast`
+          unfold pathInner
+          simp only [List.tail_cons]
+          have hdrop := List.dropLast_append_getLast ht_ne
+          have hgl : (b :: t').getLast ht_ne = (b :: t')[(b :: t').length - 1]'(by simp) :=
+            List.getLast_eq_getElem ht_ne
+          rw [← hdrop, List.mem_append, List.mem_singleton, hgl] at hu_in
+          rcases hu_in with h | h
+          · exact h
+          · exact (horig_ne_last h).elim
+
+/-! ## Master soundness theorem for two-pass jump elimination + `compOff` -/
+
+private lemma mem_pathInner_of_getElem {L : List ℕ} (hnd : L.Nodup) {k : ℕ}
+    (hk0 : 0 < k) (hk1 : k + 1 < L.length) :
+    L[k]'(by omega) ∈ pathInner L := by
+  cases L with
+  | nil => simp at hk1
+  | cons a t =>
+    simp only [List.length_cons] at hk1
+    have ht_ne : t ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hkeq : (a :: t)[k]'(by simp; omega) = t[k - 1]'(by omega) := by
+      cases k with
+      | zero => omega
+      | succ j => rfl
+    rw [hkeq]
+    unfold pathInner; simp only [List.tail_cons]
+    have hdrop := List.dropLast_append_getLast ht_ne
+    have ht_nd := (List.nodup_cons.mp hnd).2
+    have hmem : t[k - 1]'(by omega) ∈ t := List.getElem_mem _
+    have hne : t[k - 1]'(by omega) ≠ t.getLast ht_ne := by
+      rw [List.getLast_eq_getElem]
+      intro h
+      have := (ht_nd.getElem_inj_iff).mp h
+      omega
+    have hmem' : t[k - 1]'(by omega) ∈ t.dropLast ++ [t.getLast ht_ne] := hdrop.symm ▸ hmem
+    rw [List.mem_append, List.mem_singleton] at hmem'
+    rcases hmem' with h | h
+    · exact h
+    · exact (hne h).elim
+
+private lemma flatLiftMask_inducedOrigV_ne_zero_iff (G : Graph) (M mask : List ℕ)
+    {v : ℕ} (hv : v < G.n) :
+    (flatLiftMask G.n (inducedOrigV G M) mask).getD v 0 ≠ 0 ↔
+      ∃ i < (inducedGraph G M).n, mask.getD i 0 ≠ 0 ∧ (inducedOrigV G M).getD i 0 = v := by
+  have hlen : (inducedOrigV G M).length = (inducedGraph G M).n := rfl
+  rw [flatLiftMask_getD_ne_zero_iff G.n (inducedOrigV G M) mask
+    (fun i hi => (subOrigV_getD_lt_and_pred hi).1) hv, hlen]
+
+/-- Full mathematical soundness of the two-pass Word-RAM jump elimination + `compOff` Pass 3.
+
+Given:
+- Pass 1 forest output `(next₁, mask₁)` on `H₁ = inducedGraph S.graph M_CI0` with `q = p ^ 3`;
+- Pass 2 forest output `(next₂, mask₂)` on `H₂ = inducedGraph S.graph M_2` where `M_2 = M_CI0 \ Z₁_orig`,
+  on the `w_sub` columns unblocked by `next₁.columns`;
+- Pass 3 `compOff` output `(numComp, L_comp, N_comp)` on `H₃ = inducedGraph S.graph M_3` where
+  `M_3 = M_CI0 \ (Z₁_orig ∪ Z₂_orig)`, off `X_rem = {u < H₃.n | origLab₃[u] ≠ 0 ∧ blocked₁[origLab₃[u] - 1] = 0}`;
+- Combined column mask `blockedAll` (length `w`) marking `𝒴₁ ∪ 𝒴₂ ∪ 𝒴₃`;
+
+the resulting vertex set `Z` (`markSet M_Z`) and column set `𝒴` (`{i : Fin w | blockedAll[i] ≠ 0}`)
+satisfy all guarantees of `OrthTransData.jump_elim`:
+1. `Z.card < 8 * p ^ 3`,
+2. `𝒴.card < 96 * p ^ 3`,
+3. `∀ z ∈ Z, z ∈ CI0.verts`,
+4. `∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ D.innerHVerts i, v ∉ Z`,
+5. `∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ (D.pO i).verts, v ∉ Z`,
+6. every `Z`-avoiding `D.innerHVerts`-jump `J` in `CI0` between `SeqIndep i₁ i₂` satisfies
+   `i₁ ∈ 𝒴 ∧ i₂ ∈ 𝒴`. -/
+theorem flatJumpElim_post
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical) {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {p : ℕ} (hp : 5 ≤ p) (hw : 97 * p ^ 3 ≤ w)
+    -- M_CI0
+    (M_CI0 : List ℕ)
+    (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts)
+    -- Pass 1 output
+    (next₁ : FlatForestState (inducedGraph S.graph M_CI0) w) (mask₁ : List ℕ)
+    (hrep₁ : next₁.Represents (fun i : Fin w => flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i)))
+    (hleaf₁ : ∀ v ∈ next₁.forest.verts, next₁.forest.deg v = 1 ↔
+      v ∈ unionFamily (flatConsecutiveFamily (show 2 ≤ w by
+        have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+        nlinarith) (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i))))
+    (hmask₁_len : mask₁.length = (inducedGraph S.graph M_CI0).n)
+    (hmask₁_set : markSet mask₁ = (↑(next₁.forest.leaves ∪ next₁.forest.deg3Verts) : Set ℕ))
+    (hcut₁_card : (next₁.forest.leaves ∪ next₁.forest.deg3Verts).card < 4 * p ^ 3)
+    (hblk₁_card : ((Finset.univ : Finset (Fin w)).filter fun j => next₁.columns.getD j.1 0 ≠ 0).card < 12 * p ^ 3)
+    (hhit₁ : ∀ (a b : ℕ) (walk : (inducedGraph S.graph M_CI0).adj.Walk a b),
+      walk.IsPath → 0 < walk.length →
+      (∀ v ∈ walk.support, v < (inducedGraph S.graph M_CI0).n) →
+      (∀ v ∈ walk.support, v ≠ a → v ≠ b →
+        v ∉ unionFamily (flatConsecutiveFamily (show 2 ≤ w by
+          have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+          nlinarith) (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)))) →
+      (∀ v ∈ walk.support, v ∉ next₁.forest.leaves ∪ next₁.forest.deg3Verts) →
+      ∀ i j : Fin w,
+        D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD a 0) 0 = i.1 + 1 →
+        D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD b 0) 0 = j.1 + 1 →
+        SeqIndep i j → next₁.columns.getD i.1 0 ≠ 0 ∨ next₁.columns.getD j.1 0 ≠ 0)
+    -- Pass 2 setup & output
+    (M_Z₁ : List ℕ) (hM_Z₁ : M_Z₁ = flatLiftMask S.graph.n (inducedOrigV S.graph M_CI0) mask₁)
+    (M_2 : List ℕ) (hM_2 : M_2 = flatDiffMask S.graph.n M_CI0 M_Z₁)
+    (w_sub : ℕ) (hw_sub_eq : w_sub = flatSurvCount next₁.columns w)
+    (f₁ : Fin w_sub → Fin w) (hf₁_mono : StrictMono f₁)
+    (hf₁_z : ∀ k, next₁.columns.getD (f₁ k).1 0 = 0)
+    (hf₁_map : ∀ (i : Fin w) (k : Fin w_sub),
+      (flatSurvColMap w next₁.columns).getD i.1 0 = k.1 + 1 ↔ i = f₁ k)
+    (hf₁_surj : ∀ i : Fin w, next₁.columns.getD i.1 0 = 0 → ∃ k, f₁ k = i)
+    (next₂ : FlatForestState (inducedGraph S.graph M_2) w_sub) (mask₂ : List ℕ)
+    (hrep₂ : next₂.Represents (fun k : Fin w_sub => flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k))))
+    (hleaf₂ : ∀ v ∈ next₂.forest.verts, next₂.forest.deg v = 1 ↔
+      v ∈ unionFamily (flatConsecutiveFamily (show 2 ≤ w_sub by
+        have hsum := flatSurvCount_add_blocked next₁.columns w
+        have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+        nlinarith) (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k)))))
+    (hmask₂_len : mask₂.length = (inducedGraph S.graph M_2).n)
+    (hmask₂_set : markSet mask₂ = (↑(next₂.forest.leaves ∪ next₂.forest.deg3Verts) : Set ℕ))
+    (hcut₂_card : (next₂.forest.leaves ∪ next₂.forest.deg3Verts).card < 4 * p ^ 3)
+    (hblk₂_card : ((Finset.univ : Finset (Fin w_sub)).filter fun k => next₂.columns.getD k.1 0 ≠ 0).card < 12 * p ^ 3)
+    (hhit₂ : ∀ (a b : ℕ) (walk : (inducedGraph S.graph M_2).adj.Walk a b),
+      walk.IsPath → 0 < walk.length →
+      (∀ v ∈ walk.support, v < (inducedGraph S.graph M_2).n) →
+      (∀ v ∈ walk.support, v ≠ a → v ≠ b →
+        v ∉ unionFamily (flatConsecutiveFamily (show 2 ≤ w_sub by
+          have hsum := flatSurvCount_add_blocked next₁.columns w
+          have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+          nlinarith) (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k))))) →
+      (∀ v ∈ walk.support, v ∉ next₂.forest.leaves ∪ next₂.forest.deg3Verts) →
+      ∀ k₁ k₂ : Fin w_sub,
+        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w next₁.columns)).getD
+          ((inducedOrigV S.graph M_2).getD a 0) 0 = k₁.1 + 1 →
+        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w next₁.columns)).getD
+          ((inducedOrigV S.graph M_2).getD b 0) 0 = k₂.1 + 1 →
+        SeqIndep k₁ k₂ → next₂.columns.getD k₁.1 0 ≠ 0 ∨ next₂.columns.getD k₂.1 0 ≠ 0)
+    -- Pass 3 setup & output
+    (M_Z₂ : List ℕ) (hM_Z₂ : M_Z₂ = flatLiftMask S.graph.n (inducedOrigV S.graph M_2) mask₂)
+    (M_Z : List ℕ) (hM_Z : M_Z = flatUnionMask S.graph.n M_Z₁ M_Z₂)
+    (M_3 : List ℕ) (hM_3 : M_3 = flatDiffMask S.graph.n M_CI0 M_Z)
+    (lab3 : List ℕ) (_hlab3_len : lab3.length = (inducedGraph S.graph M_3).n)
+    (hlab3_val : ∀ u < (inducedGraph S.graph M_3).n,
+      lab3.getD u 0 = D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0)
+    (numComp : ℕ) (L_comp : List ℕ) (N_comp : ℕ → List ℕ)
+    (hCO : IsCompOff (inducedGraph S.graph M_3)
+      (markSet (flatUnblockedVertMask (inducedGraph S.graph M_3).n lab3 next₁.columns))
+      numComp L_comp N_comp)
+    (blockedAll : List ℕ)
+    (hblockedAll_iff : ∀ i : Fin w, blockedAll.getD i.1 0 ≠ 0 ↔
+      next₁.columns.getD i.1 0 ≠ 0 ∨
+      (∃ k : Fin w_sub, f₁ k = i ∧ next₂.columns.getD k.1 0 ≠ 0) ∨
+      (∃ c < numComp,
+        (∃ u < (inducedGraph S.graph M_3).n,
+          lab3.getD u 0 ≠ 0 ∧ next₁.columns.getD (lab3.getD u 0 - 1) 0 ≠ 0 ∧ L_comp.getD u 0 = c) ∧
+        (∃ x ∈ N_comp c, lab3.getD x 0 = i.1 + 1))) :
+    let r0 : Fin s := ⟨0, hs⟩
+    let CI0 := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r0) (hN.avoids_center r0)) (C r0)
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    let 𝒴 : Finset (Fin w) := Finset.univ.filter fun i => blockedAll.getD i.1 0 ≠ 0
+    Z.card < 8 * p ^ 3 ∧
+    𝒴.card < 96 * p ^ 3 ∧
+    (∀ z ∈ Z, z ∈ CI0.verts) ∧
+    (∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ D.innerHVerts i, v ∉ Z) ∧
+    (∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ (D.pO i).verts, v ∉ Z) ∧
+    (∀ (J : List ℕ) (i₁ i₂ : Fin w),
+      IsSimplePath S.graph.adj J → 2 ≤ J.length →
+      (∀ v ∈ J, v ∈ CI0.verts ∧ v ∉ Z) →
+      (∀ v ∈ pathInner J, ∀ j : Fin w, v ∉ D.innerHVerts j) →
+      (∃ u ∈ D.innerHVerts i₁, J.head? = some u) →
+      (∃ v ∈ D.innerHVerts i₂, J.getLast? = some v) →
+      SeqIndep i₁ i₂ →
+      i₁ ∈ 𝒴 ∧ i₂ ∈ 𝒴) := by
+  classical
+  intro r0 CI0 Z 𝒴
+  let H₁ := inducedGraph S.graph M_CI0
+  let H₂ := inducedGraph S.graph M_2
+  let H₃ := inducedGraph S.graph M_3
+  let X_rem := markSet (flatUnblockedVertMask H₃.n lab3 next₁.columns)
+  have hp3_pos : 125 ≤ p ^ 3 := by
+    have hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+    nlinarith
+  have hw2 : 2 ≤ w := by omega
+  have hw_sub2 : 2 ≤ w_sub := by
+    have hsum := flatSurvCount_add_blocked next₁.columns w; omega
+  -- 1. Characterize Z₁, Z₂, Z and bound `Z.card < 8 * p ^ 3` and `Z ⊆ CI0.verts`
+  let Z₁_orig : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z₁.getD v 0 ≠ 0
+  let Z₂_orig : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z₂.getD v 0 ≠ 0
+  have hZ₁_sub_img : Z₁_orig ⊆ (next₁.forest.leaves ∪ next₁.forest.deg3Verts).image
+      (fun u => (inducedOrigV S.graph M_CI0).getD u 0) := by
+    intro v hv
+    obtain ⟨hvlt, hvM⟩ := Finset.mem_filter.mp hv
+    rw [Finset.mem_range] at hvlt
+    rw [hM_Z₁, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_CI0 mask₁ hvlt] at hvM
+    rcases hvM with ⟨u, hu, hmu, rfl⟩
+    have hu_cut : u ∈ next₁.forest.leaves ∪ next₁.forest.deg3Verts := by
+      have : u ∈ markSet mask₁ := ⟨hmask₁_len.symm ▸ hu, hmu⟩
+      rw [hmask₁_set] at this; exact Finset.mem_coe.mp this
+    exact Finset.mem_image.mpr ⟨u, hu_cut, rfl⟩
+  have hZ₂_sub_img : Z₂_orig ⊆ (next₂.forest.leaves ∪ next₂.forest.deg3Verts).image
+      (fun u => (inducedOrigV S.graph M_2).getD u 0) := by
+    intro v hv
+    obtain ⟨hvlt, hvM⟩ := Finset.mem_filter.mp hv
+    rw [Finset.mem_range] at hvlt
+    rw [hM_Z₂, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_2 mask₂ hvlt] at hvM
+    rcases hvM with ⟨u, hu, hmu, rfl⟩
+    have hu_cut : u ∈ next₂.forest.leaves ∪ next₂.forest.deg3Verts := by
+      have : u ∈ markSet mask₂ := ⟨hmask₂_len.symm ▸ hu, hmu⟩
+      rw [hmask₂_set] at this; exact Finset.mem_coe.mp this
+    exact Finset.mem_image.mpr ⟨u, hu_cut, rfl⟩
+  have hZ_eq_union : Z = Z₁_orig ∪ Z₂_orig := by
+    ext v; simp only [Z, Z₁_orig, Z₂_orig, Finset.mem_union, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨hvlt, hvM⟩
+      rw [hM_Z, flatUnionMask_getD_ne_zero_iff S.graph.n _ _ hvlt] at hvM
+      exact hvM.imp (fun h => ⟨hvlt, h⟩) (fun h => ⟨hvlt, h⟩)
+    · rintro (⟨hvlt, h⟩ | ⟨hvlt, h⟩)
+      · exact ⟨hvlt, by rw [hM_Z, flatUnionMask_getD_ne_zero_iff S.graph.n _ _ hvlt]; exact Or.inl h⟩
+      · exact ⟨hvlt, by rw [hM_Z, flatUnionMask_getD_ne_zero_iff S.graph.n _ _ hvlt]; exact Or.inr h⟩
+  have hZ₁_card : Z₁_orig.card < 4 * p ^ 3 :=
+    lt_of_le_of_lt ((Finset.card_le_card hZ₁_sub_img).trans Finset.card_image_le) hcut₁_card
+  have hZ₂_card : Z₂_orig.card < 4 * p ^ 3 :=
+    lt_of_le_of_lt ((Finset.card_le_card hZ₂_sub_img).trans Finset.card_image_le) hcut₂_card
+  have hZ_card : Z.card < 8 * p ^ 3 := by
+    rw [hZ_eq_union]
+    have := Finset.card_union_le Z₁_orig Z₂_orig
+    omega
+  have hZ₁_CI0 : ∀ z ∈ Z₁_orig, z ∈ CI0.verts := by
+    intro z hz
+    obtain ⟨hzlt, hzM⟩ := Finset.mem_filter.mp hz
+    rw [Finset.mem_range] at hzlt
+    rw [hM_Z₁, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_CI0 mask₁ hzlt] at hzM
+    rcases hzM with ⟨u, hu, _, rfl⟩
+    have hm := (subOrigV_getD_lt_and_pred hu).2
+    simp only [markPred, decide_eq_true_eq] at hm
+    exact (hM_CI0 _ (subOrigV_getD_lt_and_pred hu).1).mp hm
+  have hZ₂_CI0 : ∀ z ∈ Z₂_orig, z ∈ CI0.verts := by
+    intro z hz
+    obtain ⟨hzlt, hzM⟩ := Finset.mem_filter.mp hz
+    rw [Finset.mem_range] at hzlt
+    rw [hM_Z₂, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_2 mask₂ hzlt] at hzM
+    rcases hzM with ⟨u, hu, _, rfl⟩
+    have hm : (flatDiffMask S.graph.n M_CI0 M_Z₁).getD ((inducedOrigV S.graph M_2).getD u 0) 0 ≠ 0 := by
+      have h := (subOrigV_getD_lt_and_pred hu).2
+      simp only [markPred, decide_eq_true_eq] at h
+      exact hM_2 ▸ h
+    exact (hM_CI0 _ hzlt).mp ((flatDiffMask_getD_ne_zero_iff S.graph.n _ _ hzlt).mp hm).1
+  have hZ_CI0 : ∀ z ∈ Z, z ∈ CI0.verts := by
+    intro z hz; rw [hZ_eq_union] at hz
+    rcases Finset.mem_union.mp hz with h | h
+    · exact hZ₁_CI0 z h
+    · exact hZ₂_CI0 z h
+  -- 2. Unblocked columns miss `Z₁` and `Z₂`
+  have hpart₁_disj : ∀ i j : Fin w, i ≠ j →
+      Disjoint (flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i))
+               (flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts j)) := by
+    intro i j hne; refine Finset.disjoint_left.mpr fun u hui huj => ?_
+    exact (ft_innerHVerts_disj_col D i j hne _ (Finset.mem_filter.mp hui).2).2
+      (Finset.mem_filter.mp huj).2
+  have hpart₁_sub : ∀ i : Fin w, flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i) ⊆
+      unionFamily (flatConsecutiveFamily hw2 (fun j => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts j))) := by
+    intro i u hu
+    rw [flatConsecutiveFamily_union]
+    exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hu⟩
+  have hcol_no_Z₁ : ∀ i : Fin w, next₁.columns.getD i.1 0 = 0 → ∀ v ∈ D.innerHVerts i, v ∉ Z₁_orig := by
+    intro i hi0 v hv hvZ₁
+    have hdisj := flatForest_cut_disjoint_unblocked next₁ _ _ hrep₁ hpart₁_disj hpart₁_sub hleaf₁ i hi0
+    obtain ⟨hvlt, hvM⟩ := Finset.mem_filter.mp hvZ₁
+    rw [Finset.mem_range] at hvlt
+    rw [hM_Z₁, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_CI0 mask₁ hvlt] at hvM
+    rcases hvM with ⟨u, hu, hmu, heq⟩
+    have hu_part : u ∈ flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu, heq.symm ▸ hv⟩
+    have hu_cut : u ∈ next₁.forest.leaves ∪ next₁.forest.deg3Verts := by
+      have : u ∈ markSet mask₁ := ⟨hmask₁_len.symm ▸ hu, hmu⟩
+      rw [hmask₁_set] at this; exact Finset.mem_coe.mp this
+    exact Finset.disjoint_left.mp hdisj hu_part hu_cut
+  have hpart₂_disj : ∀ k₁ k₂ : Fin w_sub, k₁ ≠ k₂ →
+      Disjoint (flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k₁)))
+               (flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k₂))) := by
+    intro k₁ k₂ hne; refine Finset.disjoint_left.mpr fun u hu1 hu2 => ?_
+    exact (ft_innerHVerts_disj_col D (f₁ k₁) (f₁ k₂) (fun h => hne (hf₁_mono.injective h)) _
+      (Finset.mem_filter.mp hu1).2).2 (Finset.mem_filter.mp hu2).2
+  have hpart₂_sub : ∀ k : Fin w_sub, flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k)) ⊆
+      unionFamily (flatConsecutiveFamily hw_sub2 (fun j => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ j)))) := by
+    intro k u hu
+    rw [flatConsecutiveFamily_union]
+    exact Finset.mem_biUnion.mpr ⟨k, Finset.mem_univ _, hu⟩
+  have hcol_no_Z₂ : ∀ k : Fin w_sub, next₂.columns.getD k.1 0 = 0 →
+      ∀ v ∈ D.innerHVerts (f₁ k), v ∉ Z₂_orig := by
+    intro k hk0 v hv hvZ₂
+    have hdisj := flatForest_cut_disjoint_unblocked next₂ _ _ hrep₂ hpart₂_disj hpart₂_sub hleaf₂ k hk0
+    obtain ⟨hvlt, hvM⟩ := Finset.mem_filter.mp hvZ₂
+    rw [Finset.mem_range] at hvlt
+    rw [hM_Z₂, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_2 mask₂ hvlt] at hvM
+    rcases hvM with ⟨u, hu, hmu, heq⟩
+    have hu_part : u ∈ flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k)) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu, heq.symm ▸ hv⟩
+    have hu_cut : u ∈ next₂.forest.leaves ∪ next₂.forest.deg3Verts := by
+      have : u ∈ markSet mask₂ := ⟨hmask₂_len.symm ▸ hu, hmu⟩
+      rw [hmask₂_set] at this; exact Finset.mem_coe.mp this
+    exact Finset.disjoint_left.mp hdisj hu_part hu_cut
+  have hH_noZ : ∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ D.innerHVerts i, v ∉ Z := by
+    intro i hi v hv hvZ
+    have hnot : ¬ blockedAll.getD i.1 0 ≠ 0 := fun h => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    rw [hblockedAll_iff i] at hnot
+    push Not at hnot
+    obtain ⟨hi1, hi2, _⟩ := hnot
+    obtain ⟨k, rfl⟩ := hf₁_surj i hi1
+    have hk2 : next₂.columns.getD k.1 0 = 0 := hi2 k rfl
+    rw [hZ_eq_union] at hvZ
+    rcases Finset.mem_union.mp hvZ with hv1 | hv2
+    · exact hcol_no_Z₁ (f₁ k) hi1 v hv hv1
+    · exact hcol_no_Z₂ k hk2 v hv hv2
+  have hpO_noZ : ∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ (D.pO i).verts, v ∉ Z := by
+    intro i hi v hv hvZ
+    rcases List.mem_iff_getElem.mp hv with ⟨idx, hidx, rfl⟩
+    have hvCI := hZ_CI0 _ hvZ
+    have h1 : D.xLo i r0 ≤ idx := by
+      by_contra hlt; exact D.hxy_not_inner i r0 idx hidx (Or.inl (by omega)) hvCI
+    have h2 : idx ≤ D.yHi i r0 := by
+      by_contra hgt; exact D.hxy_not_inner i r0 idx hidx (Or.inr (by omega)) hvCI
+    exact hH_noZ i hi _ (Or.inl ((pathSlice_verts_mem _ _ _).mpr ⟨idx, h1, h2, hidx, rfl⟩)) hvZ
+  -- 3. `M_3` characterization
+  have hM_3_iff : ∀ v < S.graph.n, M_3.getD v 0 ≠ 0 ↔ v ∈ CI0.verts ∧ v ∉ Z := by
+    intro v hv
+    rw [hM_3, flatDiffMask_getD_ne_zero_iff S.graph.n _ _ hv, hM_CI0 v hv]
+    simp only [Z, Finset.mem_filter, Finset.mem_range, hv, true_and, ne_eq, not_not]; rfl
+  have hM_2_iff : ∀ v < S.graph.n, M_2.getD v 0 ≠ 0 ↔ v ∈ CI0.verts ∧ v ∉ Z₁_orig := by
+    intro v hv
+    rw [hM_2, flatDiffMask_getD_ne_zero_iff S.graph.n _ _ hv, hM_CI0 v hv]
+    simp only [Z₁_orig, Finset.mem_filter, Finset.mem_range, hv, true_and, ne_eq, not_not]; rfl
+  -- 4. Bound `𝒴.card < 96 * p ^ 3`
+  let 𝒴₁ : Finset (Fin w) := Finset.univ.filter fun i => next₁.columns.getD i.1 0 ≠ 0
+  let 𝒴₂ : Finset (Fin w) := (Finset.univ.filter fun k : Fin w_sub => next₂.columns.getD k.1 0 ≠ 0).image f₁
+  let HitComps : Finset ℕ := (Finset.range numComp).filter fun c =>
+    ∃ u < H₃.n, lab3.getD u 0 ≠ 0 ∧ next₁.columns.getD (lab3.getD u 0 - 1) 0 ≠ 0 ∧ L_comp.getD u 0 = c
+  -- Every component `c < numComp` sees at most 2 columns outside `𝒴₁ ∪ 𝒴₂`
+  let colOfComp (c : ℕ) : Finset (Fin w) := Finset.univ.filter fun i =>
+    i ∉ 𝒴₁ ∧ i ∉ 𝒴₂ ∧ ∃ x ∈ N_comp c, lab3.getD x 0 = i.1 + 1
+  have hcolOfComp_le2 : ∀ c < numComp, (colOfComp c).card ≤ 2 := by
+    intro c hc
+    by_contra hgt
+    have h3 : 3 ≤ (colOfComp c).card := by omega
+    obtain ⟨j₁, hj1, j₂, hj2, j₃, hj3, hne12, hne13, hne23⟩ :=
+      Finset.two_lt_card.mp (show 2 < (colOfComp c).card by omega)
+    have hmem_info : ∀ j ∈ colOfComp c,
+        ∃ (k : Fin w_sub) (x u : ℕ), f₁ k = j ∧ next₂.columns.getD k.1 0 = 0 ∧
+          x < H₃.n ∧ x ∈ X_rem ∧ lab3.getD x 0 = j.1 + 1 ∧
+          u < H₃.n ∧ u ∉ X_rem ∧ L_comp.getD u 0 = c ∧ H₃.adj.Adj u x := by
+      intro j hj
+      obtain ⟨hj1', hj2', x, hxN, hxlab⟩ := (Finset.mem_filter.mp hj).2
+      have hj1_z : next₁.columns.getD j.1 0 = 0 := by
+        by_contra hne; exact hj1' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩)
+      obtain ⟨k, rfl⟩ := hf₁_surj j hj1_z
+      have hk2_z : next₂.columns.getD k.1 0 = 0 := by
+        by_contra hne
+        exact hj2' (Finset.mem_image.mpr ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩, rfl⟩)
+      obtain ⟨hxlt, hxX, u, hult, huX, huL, hadj⟩ := ((hCO.2.2.2.2.2.2.2 c hc).2 x).mp hxN
+      exact ⟨k, x, u, rfl, hk2_z, hxlt, hxX, hxlab, hult, huX, huL, hadj⟩
+    obtain ⟨k₁, x₁, u₁, rfl, hk1z, hx1_lt, hx1X, hx1lab, hu1_lt, hu1X, hu1L, hadj1⟩ := hmem_info _ hj1
+    obtain ⟨k₂, x₂, u₂, rfl, hk2z, hx2_lt, hx2X, hx2lab, hu2_lt, hu2X, hu2L, hadj2⟩ := hmem_info _ hj2
+    obtain ⟨k₃, x₃, u₃, rfl, hk3z, hx3_lt, hx3X, hx3lab, hu3_lt, hu3X, hu3L, hadj3⟩ := hmem_info _ hj3
+    have hkne12 : k₁.1 ≠ k₂.1 := fun h => hne12 (by rw [Fin.ext h])
+    have hkne13 : k₁.1 ≠ k₃.1 := fun h => hne13 (by rw [Fin.ext h])
+    have hkne23 : k₂.1 ≠ k₃.1 := fun h => hne23 (by rw [Fin.ext h])
+    -- Pick two of `{k₁, k₂, k₃}` that are `SeqIndep`!
+    have hind_ex : ∃ (ka kb : Fin w_sub) (xa xb ua ub : ℕ),
+        SeqIndep ka kb ∧
+        next₂.columns.getD ka.1 0 = 0 ∧ next₂.columns.getD kb.1 0 = 0 ∧
+        xa < H₃.n ∧ lab3.getD xa 0 = (f₁ ka).1 + 1 ∧
+        xb < H₃.n ∧ lab3.getD xb 0 = (f₁ kb).1 + 1 ∧
+        ua < H₃.n ∧ ua ∉ X_rem ∧ L_comp.getD ua 0 = c ∧ H₃.adj.Adj ua xa ∧
+        ub < H₃.n ∧ ub ∉ X_rem ∧ L_comp.getD ub 0 = c ∧ H₃.adj.Adj ub xb := by
+      by_cases h12 : SeqIndep k₁ k₂
+      · exact ⟨k₁, k₂, x₁, x₂, u₁, u₂, h12, hk1z, hk2z, hx1_lt, hx1lab, hx2_lt, hx2lab,
+          hu1_lt, hu1X, hu1L, hadj1, hu2_lt, hu2X, hu2L, hadj2⟩
+      · by_cases h13 : SeqIndep k₁ k₃
+        · exact ⟨k₁, k₃, x₁, x₃, u₁, u₃, h13, hk1z, hk3z, hx1_lt, hx1lab, hx3_lt, hx3lab,
+            hu1_lt, hu1X, hu1L, hadj1, hu3_lt, hu3X, hu3L, hadj3⟩
+        · have h23 : SeqIndep k₂ k₃ := by unfold SeqIndep at h12 h13 ⊢; omega
+          exact ⟨k₂, k₃, x₂, x₃, u₂, u₃, h23, hk2z, hk3z, hx2_lt, hx2lab, hx3_lt, hx3lab,
+            hu2_lt, hu2X, hu2L, hadj2, hu3_lt, hu3X, hu3L, hadj3⟩
+    obtain ⟨ka, kb, xa, xb, ua, ub, hind, hkaz, hkbz, hxa_lt, hxalab, hxb_lt, hxblab,
+      hua_lt, huaX, huaL, hadja, hub_lt, hubX, hubL, hadjb⟩ := hind_ex
+    -- Build a walk in `H₃ - X_rem` from `ua` to `ub`, prepend `xa`, append `xb`, lift to `H₂`!
+    have hreach : (H₃.adj.induce {v : ℕ | v < H₃.n ∧ v ∉ X_rem}).Reachable
+        ⟨ua, hua_lt, huaX⟩ ⟨ub, hub_lt, hubX⟩ :=
+      (hCO.2.2.2.2.1 ua hua_lt huaX ub hub_lt hubX).mp (huaL.trans hubL.symm)
+    obtain ⟨w_mid⟩ := hreach
+    -- Map `H₃` vertices into `H₂` vertices via `origV₃` then `subNewId (markPred M_2)`
+    have h3to2_lt : ∀ v < H₃.n, subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0) < H₂.n := by
+      intro v hv
+      obtain ⟨hvlt, hvm3⟩ := subOrigV_getD_lt_and_pred hv
+      simp only [markPred, decide_eq_true_eq] at hvm3
+      obtain ⟨hvCI, hvZ⟩ := (hM_3_iff _ hvlt).mp hvm3
+      have hvm2 : markPred M_2 ((inducedOrigV S.graph M_3).getD v 0) = true := by
+        simp only [markPred, decide_eq_true_eq]
+        exact (hM_2_iff _ hvlt).mpr ⟨hvCI, fun h => hvZ (hZ_eq_union ▸ Finset.mem_union_left _ h)⟩
+      exact subNewId_lt hvlt hvm2
+    have h3to2_orig : ∀ v < H₃.n,
+        (inducedOrigV S.graph M_2).getD (subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0)) 0 =
+          (inducedOrigV S.graph M_3).getD v 0 := by
+      intro v hv
+      obtain ⟨hvlt, hvm3⟩ := subOrigV_getD_lt_and_pred hv
+      simp only [markPred, decide_eq_true_eq] at hvm3
+      obtain ⟨hvCI, hvZ⟩ := (hM_3_iff _ hvlt).mp hvm3
+      have hvm2 : markPred M_2 ((inducedOrigV S.graph M_3).getD v 0) = true := by
+        simp only [markPred, decide_eq_true_eq]
+        exact (hM_2_iff _ hvlt).mpr ⟨hvCI, fun h => hvZ (hZ_eq_union ▸ Finset.mem_union_left _ h)⟩
+      exact subOrigV_getD_subNewId hvlt hvm2
+    have h3to2_adj : ∀ {u v : ℕ}, u < H₃.n → v < H₃.n → H₃.adj.Adj u v →
+        H₂.adj.Adj (subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD u 0))
+                   (subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0)) := by
+      intro u v hu hv hadj
+      rw [inducedGraph_adj_iff hS.1 M_2 (h3to2_lt u hu) (h3to2_lt v hv), h3to2_orig u hu, h3to2_orig v hv]
+      exact (inducedGraph_adj_iff hS.1 M_3 hu hv).mp hadj
+    have h3to2_noZ₂ : ∀ v < H₃.n,
+        subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0) ∉
+          next₂.forest.leaves ∪ next₂.forest.deg3Verts := by
+      intro v hv hcut
+      obtain ⟨hvlt, hvm3⟩ := subOrigV_getD_lt_and_pred hv
+      simp only [markPred, decide_eq_true_eq] at hvm3
+      have hvZ := ((hM_3_iff _ hvlt).mp hvm3).2
+      have hmem_m : subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0) ∈ markSet mask₂ := by
+        rw [hmask₂_set]; exact Finset.mem_coe.mpr hcut
+      have hvZ₂ : (inducedOrigV S.graph M_3).getD v 0 ∈ Z₂_orig := by
+        have hvlt' : (inducedOrigV S.graph M_3).getD v 0 < S.graph.n := hvlt
+        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hvlt', ?_⟩
+        rw [hM_Z₂, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_2 mask₂ hvlt']
+        exact ⟨_, h3to2_lt v hv, hmem_m.2, h3to2_orig v hv⟩
+      exact hvZ (hZ_eq_union ▸ Finset.mem_union_right _ hvZ₂)
+    have h3to2_noFam : ∀ v < H₃.n, v ∉ X_rem →
+        subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0) ∉
+          unionFamily (flatConsecutiveFamily hw_sub2 (fun k => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k)))) := by
+      intro v hv hvX hfam
+      rw [flatConsecutiveFamily_union] at hfam
+      rcases Finset.mem_biUnion.mp hfam with ⟨k, _, hvk⟩
+      have hv_col : (inducedOrigV S.graph M_3).getD v 0 ∈ D.innerHVerts (f₁ k) := by
+        have h := (Finset.mem_filter.mp hvk).2
+        rwa [h3to2_orig v hv] at h
+      have hvlt := (subOrigV_getD_lt_and_pred hv).1
+      have hlab_v : lab3.getD v 0 = (f₁ k).1 + 1 := by
+        rw [hlab3_val v hv]; exact (D.flatInnerColumnLabels_eq_iff (f₁ k) hvlt).mpr hv_col
+      apply hvX
+      refine ⟨by rw [flatUnblockedVertMask_length]; exact hv, ?_⟩
+      rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hv, hlab_v]
+      exact ⟨by omega, by simpa using hf₁_z k⟩
+    -- Build walk in `H₂` from `phi xa` to `phi xb` via `w_mid`
+    let phi : ℕ → ℕ := fun v => subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0)
+    have hmid_walk : ∀ {p₁ p₂ : {v : ℕ // v < H₃.n ∧ v ∉ X_rem}}
+        (w₀ : (H₃.adj.induce {v : ℕ | v < H₃.n ∧ v ∉ X_rem}).Walk p₁ p₂),
+        ∃ w₂ : H₂.adj.Walk (phi p₁.1) (phi p₂.1),
+          ∀ z ∈ w₂.support, ∃ v < H₃.n, v ∉ X_rem ∧ z = phi v := by
+      intro p₁ p₂ w₀
+      induction w₀ with
+      | @nil a =>
+        exact ⟨SimpleGraph.Walk.nil, fun z hz => by
+          simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hz
+          exact ⟨a.1, a.2.1, a.2.2, hz⟩⟩
+      | @cons a b d hab _ ih =>
+        obtain ⟨w₂, hw₂⟩ := ih
+        refine ⟨SimpleGraph.Walk.cons (h3to2_adj a.2.1 b.2.1 hab) w₂, fun z hz => ?_⟩
+        simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hz
+        rcases hz with rfl | hz
+        · exact ⟨a.1, a.2.1, a.2.2, rfl⟩
+        · exact hw₂ z hz
+    obtain ⟨w₂_mid, hw₂_mid⟩ := hmid_walk w_mid
+    let w₂_full : H₂.adj.Walk (phi xa) (phi xb) :=
+      SimpleGraph.Walk.cons (h3to2_adj hxa_lt hua_lt hadja.symm)
+        (w₂_mid.append (SimpleGraph.Walk.cons (h3to2_adj hub_lt hxb_lt hadjb) SimpleGraph.Walk.nil))
+    let p₂ := w₂_full.toPath
+    have hphi_ne : phi xa ≠ phi xb := by
+      intro heq
+      have hox := congrArg (fun z => (inducedOrigV S.graph M_2).getD z 0) heq
+      rw [h3to2_orig xa hxa_lt, h3to2_orig xb hxb_lt] at hox
+      have hlab_eq : lab3.getD xa 0 = lab3.getD xb 0 := by
+        rw [hlab3_val xa hxa_lt, hlab3_val xb hxb_lt, hox]
+      rw [hxalab, hxblab] at hlab_eq
+      have hfeq : f₁ ka = f₁ kb := Fin.ext (by omega)
+      have hkeq := hf₁_mono.injective hfeq
+      unfold SeqIndep at hind; rw [hkeq] at hind; omega
+    have hp₂_pos : 0 < p₂.1.length := by
+      by_contra h0
+      have hlen0 : p₂.1.length = 0 := by omega
+      exact hphi_ne (SimpleGraph.Walk.eq_of_length_eq_zero hlen0)
+    have hp₂_sub : ∀ z ∈ p₂.1.support, z ∈ w₂_full.support :=
+      fun z hz => SimpleGraph.Walk.support_toPath_subset_support w₂_full hz
+    have hw₂_full_sup : ∀ z ∈ w₂_full.support, z = phi xa ∨ z = phi xb ∨ ∃ v < H₃.n, v ∉ X_rem ∧ z = phi v := by
+      intro z hz
+      simp only [w₂_full, SimpleGraph.Walk.support_cons, List.mem_cons] at hz
+      rcases hz with rfl | hz
+      · exact Or.inl rfl
+      · rw [SimpleGraph.Walk.support_append, List.mem_append] at hz
+        rcases hz with hmid | hend
+        · exact Or.inr (Or.inr (hw₂_mid z hmid))
+        · simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.tail_cons,
+            List.mem_singleton] at hend
+          exact Or.inr (Or.inl hend)
+    have hhit := hhit₂ (phi xa) (phi xb) p₂.1 p₂.2 hp₂_pos
+      (fun z hz => by
+        rcases hw₂_full_sup z (hp₂_sub z hz) with rfl | rfl | ⟨v, hv, _, rfl⟩
+        · exact h3to2_lt xa hxa_lt
+        · exact h3to2_lt xb hxb_lt
+        · exact h3to2_lt v hv)
+      (fun z hz hza hzb => by
+        rcases hw₂_full_sup z (hp₂_sub z hz) with h | h | ⟨v, hv, hvX, rfl⟩
+        · exact (hza h).elim
+        · exact (hzb h).elim
+        · exact h3to2_noFam v hv hvX)
+      (fun z hz => by
+        rcases hw₂_full_sup z (hp₂_sub z hz) with rfl | rfl | ⟨v, hv, _, rfl⟩
+        · exact h3to2_noZ₂ xa hxa_lt
+        · exact h3to2_noZ₂ xb hxb_lt
+        · exact h3to2_noZ₂ v hv)
+      ka kb
+      (by
+        have hlt_a : (inducedOrigV S.graph M_3).getD xa 0 < S.graph.n := (subOrigV_getD_lt_and_pred hxa_lt).1
+        rw [h3to2_orig xa hxa_lt, flatRemapLabels_getD _ _ _ hlt_a]
+        have h1 : D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD xa 0) 0 = (f₁ ka).1 + 1 := by
+          rw [← hlab3_val xa hxa_lt]; exact hxalab
+        dsimp only; rw [h1]
+        simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
+        exact (hf₁_map (f₁ ka) ka).mpr rfl)
+      (by
+        have hlt_b : (inducedOrigV S.graph M_3).getD xb 0 < S.graph.n := (subOrigV_getD_lt_and_pred hxb_lt).1
+        rw [h3to2_orig xb hxb_lt, flatRemapLabels_getD _ _ _ hlt_b]
+        have h1 : D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD xb 0) 0 = (f₁ kb).1 + 1 := by
+          rw [← hlab3_val xb hxb_lt]; exact hxblab
+        dsimp only; rw [h1]
+        simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
+        exact (hf₁_map (f₁ kb) kb).mpr rfl)
+      hind
+    rcases hhit with h | h
+    · exact h hkaz
+    · exact h hkbz
+  -- Bound `HitComps.card ≤ 𝒴₁.card + 3 * Z.card`
+  let compOf : ℕ → ℕ := fun v => L_comp.getD (subNewId (markPred M_3) v) 0
+  have hHitComps_sub : HitComps ⊆ 𝒴₁.biUnion fun i => (D.flatInnerColumnVerts i \ Z).image compOf := by
+    intro c hc
+    obtain ⟨_, u, hu_lt, hlab_ne, hblk_ne, huL⟩ := Finset.mem_filter.mp hc
+    have hvlt := (subOrigV_getD_lt_and_pred hu_lt).1
+    have hlab_le : lab3.getD u 0 ≤ w := by
+      rw [hlab3_val u hu_lt]; exact D.flatInnerColumnLabels_le hvlt
+    let i : Fin w := ⟨lab3.getD u 0 - 1, by omega⟩
+    have hi_Y1 : i ∈ 𝒴₁ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hblk_ne⟩
+    refine Finset.mem_biUnion.mpr ⟨i, hi_Y1, Finset.mem_image.mpr ⟨(inducedOrigV S.graph M_3).getD u 0, ?_, ?_⟩⟩
+    · refine Finset.mem_sdiff.mpr ⟨(D.mem_flatInnerColumnVerts i _).mpr ⟨hvlt, ?_⟩, ?_⟩
+      · have hlv := hlab3_val u hu_lt
+        exact (D.flatInnerColumnLabels_eq_iff i hvlt).mp (by change D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0 = i.1 + 1; rw [← hlv]; dsimp [i]; omega)
+      · have hvm3 := (subOrigV_getD_lt_and_pred hu_lt).2
+        simp only [markPred, decide_eq_true_eq] at hvm3
+        exact ((hM_3_iff _ hvlt).mp hvm3).2
+    · dsimp only [compOf]
+      rw [inducedOrigV, subNewId_subOrigV_getD hu_lt, huL]
+  have hHitComps_card : HitComps.card ≤ 𝒴₁.card + 3 * Z.card := by
+    have h1 := (Finset.card_le_card hHitComps_sub).trans Finset.card_biUnion_le
+    have h2 : ∑ i ∈ 𝒴₁, ((D.flatInnerColumnVerts i \ Z).image compOf).card ≤
+        ∑ i ∈ 𝒴₁, (1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card) := by
+      refine Finset.sum_le_sum fun i hi => ?_
+      have hi1 : next₁.columns.getD i.1 0 ≠ 0 := (Finset.mem_filter.mp hi).2
+      refine innerHVerts_minus_Z_comp_bound D i Z compOf fun u v hu hv huZ hvZ hadj => ?_
+      have huCI := ft_innerHVerts_sub_CI0 D i u hu
+      have hvCI := ft_innerHVerts_sub_CI0 D i v hv
+      have hu_lt : u < S.graph.n := by
+        obtain ⟨hne, e, he, hj⟩ := hadj
+        have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+      have hv_lt : v < S.graph.n := by
+        obtain ⟨hne, e, he, hj⟩ := hadj
+        have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+      have hum : markPred M_3 u = true := by
+        simp only [markPred, decide_eq_true_eq]; exact (hM_3_iff u hu_lt).mpr ⟨huCI, huZ⟩
+      have hvm : markPred M_3 v = true := by
+        simp only [markPred, decide_eq_true_eq]; exact (hM_3_iff v hv_lt).mpr ⟨hvCI, hvZ⟩
+      have hu'_lt : subNewId (markPred M_3) u < H₃.n := subNewId_lt hu_lt hum
+      have hv'_lt : subNewId (markPred M_3) v < H₃.n := subNewId_lt hv_lt hvm
+      have hu'_out : subNewId (markPred M_3) u ∉ X_rem := by
+        intro hmem
+        have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hu'_lt).mp hmem.2
+        have hlu : lab3.getD (subNewId (markPred M_3) u) 0 = i.1 + 1 := by
+          rw [hlab3_val _ hu'_lt, inducedOrigV, subOrigV_getD_subNewId hu_lt hum]
+          exact (D.flatInnerColumnLabels_eq_iff i hu_lt).mpr hu
+        rw [hlu] at hnz; simp only [Nat.add_sub_cancel] at hnz; exact hi1 hnz.2
+      have hv'_out : subNewId (markPred M_3) v ∉ X_rem := by
+        intro hmem
+        have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hv'_lt).mp hmem.2
+        have hlv : lab3.getD (subNewId (markPred M_3) v) 0 = i.1 + 1 := by
+          rw [hlab3_val _ hv'_lt, inducedOrigV, subOrigV_getD_subNewId hv_lt hvm]
+          exact (D.flatInnerColumnLabels_eq_iff i hv_lt).mpr hv
+        rw [hlv] at hnz; simp only [Nat.add_sub_cancel] at hnz; exact hi1 hnz.2
+      have hadj' : H₃.adj.Adj (subNewId (markPred M_3) u) (subNewId (markPred M_3) v) := by
+        rw [inducedGraph_adj_iff hS.1 M_3 hu'_lt hv'_lt, inducedOrigV,
+          subOrigV_getD_subNewId hu_lt hum, subOrigV_getD_subNewId hv_lt hvm]
+        exact hadj
+      exact (hCO.2.2.2.2.1 _ hu'_lt hu'_out _ hv'_lt hv'_out).mpr (SimpleGraph.Adj.reachable hadj')
+    have hdisj_Z : (𝒴₁ : Set (Fin w)).PairwiseDisjoint fun i => D.flatInnerColumnVerts i ∩ Z := by
+      intro i _ j _ hne
+      exact (D.flatInnerColumnVerts_disjoint i j hne).mono Finset.inter_subset_left Finset.inter_subset_left
+    have hsum_Z : ∑ i ∈ 𝒴₁, (D.flatInnerColumnVerts i ∩ Z).card ≤ Z.card := by
+      rw [← Finset.card_biUnion hdisj_Z]
+      exact Finset.card_le_card (Finset.biUnion_subset.mpr fun _ _ => Finset.inter_subset_right)
+    have hsum_split : ∑ i ∈ 𝒴₁, (1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card) =
+        𝒴₁.card + 3 * ∑ i ∈ 𝒴₁, (D.flatInnerColumnVerts i ∩ Z).card := by
+      rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one, ← Finset.mul_sum]
+    omega
+  -- Combine `𝒴 ⊆ 𝒴₁ ∪ 𝒴₂ ∪ HitComps.biUnion colOfComp`
+  have h𝒴_sub : 𝒴 ⊆ 𝒴₁ ∪ 𝒴₂ ∪ HitComps.biUnion colOfComp := by
+    intro i hi
+    have hne := (Finset.mem_filter.mp hi).2
+    rw [hblockedAll_iff i] at hne
+    by_cases h1 : i ∈ 𝒴₁
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ h1)
+    · by_cases h2 : i ∈ 𝒴₂
+      · exact Finset.mem_union_left _ (Finset.mem_union_right _ h2)
+      · rcases hne with h1' | ⟨k, rfl, hk2⟩ | ⟨c, hc, hhit_c, x, hxN, hxlab⟩
+        · exact (h1 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1'⟩)).elim
+        · exact (h2 (Finset.mem_image.mpr ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk2⟩, rfl⟩)).elim
+        · refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨c, ?_, ?_⟩)
+          · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hc, hhit_c⟩
+          · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1, h2, x, hxN, hxlab⟩
+  have h𝒴_card : 𝒴.card < 96 * p ^ 3 := by
+    have h1 := Finset.card_le_card h𝒴_sub
+    have h2 := Finset.card_union_le (𝒴₁ ∪ 𝒴₂) (HitComps.biUnion colOfComp)
+    have h3 := Finset.card_union_le 𝒴₁ 𝒴₂
+    have h4 : (HitComps.biUnion colOfComp).card ≤ 2 * HitComps.card := by
+      calc (HitComps.biUnion colOfComp).card
+          ≤ ∑ c ∈ HitComps, (colOfComp c).card := Finset.card_biUnion_le
+        _ ≤ ∑ _c ∈ HitComps, 2 := Finset.sum_le_sum fun c hc =>
+            hcolOfComp_le2 c (Finset.mem_range.mp (Finset.mem_filter.mp hc).1)
+        _ = 2 * HitComps.card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
+    have hY2_card : 𝒴₂.card < 12 * p ^ 3 :=
+      lt_of_le_of_lt Finset.card_image_le hblk₂_card
+    have hY1_card : 𝒴₁.card < 12 * p ^ 3 := hblk₁_card
+    omega
+  -- 5. Jump-hitting property
+  have hno_jumps : ∀ (J : List ℕ) (i₁ i₂ : Fin w),
+      IsSimplePath S.graph.adj J → 2 ≤ J.length →
+      (∀ v ∈ J, v ∈ CI0.verts ∧ v ∉ Z) →
+      (∀ v ∈ pathInner J, ∀ j : Fin w, v ∉ D.innerHVerts j) →
+      (∃ u ∈ D.innerHVerts i₁, J.head? = some u) →
+      (∃ v ∈ D.innerHVerts i₂, J.getLast? = some v) →
+      SeqIndep i₁ i₂ →
+      i₁ ∈ 𝒴 ∧ i₂ ∈ 𝒴 := by
+    -- Helper: if `i₁ ∈ 𝒴₁`, then `i₂ ∈ 𝒴` (using `compOff` on `H₃`)
+    have hstep_pass3 : ∀ (J : List ℕ) (i₁ i₂ : Fin w),
+        IsSimplePath S.graph.adj J → 2 ≤ J.length →
+        (∀ v ∈ J, v ∈ CI0.verts ∧ v ∉ Z) →
+        (∀ v ∈ pathInner J, ∀ j : Fin w, v ∉ D.innerHVerts j) →
+        (∃ u ∈ D.innerHVerts i₁, J.head? = some u) →
+        (∃ v ∈ D.innerHVerts i₂, J.getLast? = some v) →
+        next₁.columns.getD i₁.1 0 ≠ 0 →
+        i₂ ∈ 𝒴 := by
+      intro J i₁ i₂ hJp hJlen hJCI hJin ⟨u, hu, hJhd⟩ ⟨v, hv, hJtl⟩ hi1_blk
+      by_cases hi2_blk : next₁.columns.getD i₂.1 0 ≠ 0
+      · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₂).mpr (Or.inl hi2_blk)⟩
+      · push Not at hi2_blk
+        have hJlt : ∀ x ∈ J, x < S.graph.n := fun x hx => by
+          rcases (hJCI x hx).1 with hI | hC
+          · exact (T.inner_outer_partition hR hCyl arcChoice
+              (T.fullTrace_isCycle hR (hN.grounded r0) (hN.avoids_center r0)) (hN.separates r0)).1.1 x hI
+          · exact (hN.grounded r0).1.2.2.2.2.1 x hC
+        have hJM3 : ∀ x ∈ J, M_3.getD x 0 ≠ 0 := fun x hx =>
+          (hM_3_iff x (hJlt x hx)).mpr (hJCI x hx)
+        have hpos : 0 < J.length := by omega
+        have h0eq : J[0]'hpos = u := by
+          rw [List.head?_eq_some_head hJp.1, List.head_eq_getElem_zero] at hJhd
+          exact Option.some.inj hJhd
+        have hleq : J[J.length - 1]'(by omega) = v := by
+          rw [List.getLast?_eq_getLast_of_ne_nil hJp.1, List.getLast_eq_getElem] at hJtl
+          exact Option.some.inj hJtl
+        have hidx_lt : ∀ k (hk : k < J.length), subNewId (markPred M_3) (J[k]'hk) < H₃.n := fun k hk =>
+          subNewId_lt (hJlt _ (List.getElem_mem hk))
+            (by simp only [markPred, decide_eq_true_eq]; exact hJM3 _ (List.getElem_mem hk))
+        have hidx_orig : ∀ k (hk : k < J.length),
+            (inducedOrigV S.graph M_3).getD (subNewId (markPred M_3) (J[k]'hk)) 0 = J[k]'hk := fun k hk =>
+          subOrigV_getD_subNewId (hJlt _ (List.getElem_mem hk))
+            (by simp only [markPred, decide_eq_true_eq]; exact hJM3 _ (List.getElem_mem hk))
+        -- Every prefix vertex `k ≤ J.length - 2` maps outside `X_rem`
+        have hpref_out : ∀ k (hk : k < J.length - 1),
+            subNewId (markPred M_3) (J[k]'(by omega)) ∉ X_rem := by
+          intro k hk hmem
+          have hk' : k < J.length := by omega
+          have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns (hidx_lt k hk')).mp hmem.2
+          rw [hlab3_val _ (hidx_lt k hk'), hidx_orig k hk'] at hnz
+          by_cases hk0 : k = 0
+          · subst hk0
+            rw [h0eq, (D.flatInnerColumnLabels_eq_iff i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu] at hnz
+            simp only [Nat.add_sub_cancel] at hnz
+            exact hi1_blk hnz.2
+          · have hlt_w := D.flatInnerColumnLabels_le (hJlt _ (List.getElem_mem hk'))
+            let j : Fin w := ⟨D.flatInnerColumnLabels.getD (J[k]'hk') 0 - 1, by omega⟩
+            have hj_mem : J[k]'hk' ∈ D.innerHVerts j :=
+              (D.flatInnerColumnLabels_eq_iff j (hJlt _ (List.getElem_mem hk'))).mp (by dsimp [j]; omega)
+            have hin : J[k]'hk' ∈ pathInner J :=
+              mem_pathInner_of_getElem hJp.2.1 (by omega) (by omega)
+            exact hJin _ hin j hj_mem
+        -- Same `L_comp` along `k = 0 .. J.length - 2`
+        have hcomp_same : ∀ k (hk : k < J.length - 1),
+            L_comp.getD (subNewId (markPred M_3) (J[k]'(by omega))) 0 =
+              L_comp.getD (subNewId (markPred M_3) (J[0]'hpos)) 0 := by
+          intro k
+          induction k with
+          | zero => intro _; rfl
+          | succ k ih =>
+            intro hk
+            have hadj_H3 : H₃.adj.Adj (subNewId (markPred M_3) (J[k]'(by omega)))
+                (subNewId (markPred M_3) (J[k + 1]'(by omega))) := by
+              rw [inducedGraph_adj_iff hS.1 M_3 (hidx_lt k (by omega)) (hidx_lt (k + 1) (by omega)),
+                hidx_orig k (by omega), hidx_orig (k + 1) (by omega)]
+              exact hJp.2.2 k (by omega)
+            have heq := (hCO.2.2.2.2.1 _ (hidx_lt k (by omega)) (hpref_out k (by omega))
+              _ (hidx_lt (k + 1) (by omega)) (hpref_out (k + 1) hk)).mpr (SimpleGraph.Adj.reachable hadj_H3)
+            exact heq.symm.trans (ih (by omega))
+        let u' := subNewId (markPred M_3) (J[0]'hpos)
+        let w' := subNewId (markPred M_3) (J[J.length - 2]'(by omega))
+        let v' := subNewId (markPred M_3) (J[J.length - 1]'(by omega))
+        let c := L_comp.getD u' 0
+        have hc_lt : c < numComp := hCO.2.2.2.1 u' (hidx_lt 0 hpos) (hpref_out 0 (by omega))
+        have hu'_lab : lab3.getD u' 0 = i₁.1 + 1 := by
+          rw [hlab3_val u' (hidx_lt 0 hpos), hidx_orig 0 hpos, h0eq]
+          exact (D.flatInnerColumnLabels_eq_iff i₁ (hJlt u (h0eq ▸ List.getElem_mem hpos))).mpr hu
+        have hv'_lab : lab3.getD v' 0 = i₂.1 + 1 := by
+          rw [hlab3_val v' (hidx_lt (J.length - 1) (by omega)), hidx_orig (J.length - 1) (by omega), hleq]
+          exact (D.flatInnerColumnLabels_eq_iff i₂ (hJlt v (hleq ▸ List.getElem_mem _))).mpr hv
+        have hv'_X : v' ∈ X_rem := by
+          refine ⟨by rw [flatUnblockedVertMask_length]; exact hidx_lt (J.length - 1) (by omega), ?_⟩
+          rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns (hidx_lt (J.length - 1) (by omega)),
+            hv'_lab]
+          exact ⟨by omega, by simpa using hi2_blk⟩
+        have hadj_wv : H₃.adj.Adj w' v' := by
+          rw [inducedGraph_adj_iff hS.1 M_3 (hidx_lt (J.length - 2) (by omega)) (hidx_lt (J.length - 1) (by omega)),
+            hidx_orig (J.length - 2) (by omega), hidx_orig (J.length - 1) (by omega)]
+          have hstep := hJp.2.2 (J.length - 2) (by omega)
+          have hidx_eq : J.length - 2 + 1 = J.length - 1 := by omega
+          simpa only [hidx_eq] using hstep
+        have hv'_N : v' ∈ N_comp c := ((hCO.2.2.2.2.2.2.2 c hc_lt).2 v').mpr
+          ⟨hidx_lt (J.length - 1) (by omega), hv'_X, w', hidx_lt (J.length - 2) (by omega),
+            hpref_out (J.length - 2) (by omega), hcomp_same (J.length - 2) (by omega), hadj_wv⟩
+        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₂).mpr (Or.inr (Or.inr ?_))⟩
+        exact ⟨c, hc_lt, ⟨u', hidx_lt 0 hpos, by omega, by rw [hu'_lab]; simpa using hi1_blk, rfl⟩,
+          v', hv'_N, hv'_lab⟩
+    intro J i₁ i₂ hJp hJlen hJCI hJin ⟨u, hu, hJhd⟩ ⟨v, hv, hJtl⟩ hind
+    -- First, Pass 1 gives `i₁ ∈ 𝒴₁ ∨ i₂ ∈ 𝒴₁`
+    have hJlt : ∀ x ∈ J, x < S.graph.n := fun x hx => by
+      rcases (hJCI x hx).1 with hI | hC
+      · exact (T.inner_outer_partition hR hCyl arcChoice
+          (T.fullTrace_isCycle hR (hN.grounded r0) (hN.avoids_center r0)) (hN.separates r0)).1.1 x hI
+      · exact (hN.grounded r0).1.2.2.2.2.1 x hC
+    have hJM1 : ∀ x ∈ J, M_CI0.getD x 0 ≠ 0 := fun x hx =>
+      (hM_CI0 x (hJlt x hx)).mpr (hJCI x hx).1
+    obtain ⟨p₁, hp₁_path, hp₁_len, hp₁_sup, hp₁_in⟩ :=
+      inducedGraph_walk_of_list hS.1 M_CI0 J hJp.2.1 hJp.1 hJp.2.2 hJlt hJM1
+    have hpos : 0 < J.length := by omega
+    have h0eq : J[0]'hpos = u := by
+      rw [List.head?_eq_some_head hJp.1, List.head_eq_getElem_zero] at hJhd
+      exact Option.some.inj hJhd
+    have hleq : J[J.length - 1]'(by omega) = v := by
+      rw [List.getLast?_eq_getLast_of_ne_nil hJp.1, List.getLast_eq_getElem] at hJtl
+      exact Option.some.inj hJtl
+    have hor_end : next₁.columns.getD i₁.1 0 ≠ 0 ∨ next₁.columns.getD i₂.1 0 ≠ 0 := by
+      refine hhit₁ _ _ p₁ hp₁_path (by omega)
+        (fun x hx => (hp₁_sup x hx).1)
+        (fun x hx hx0 hxl hfam => by
+          rw [flatConsecutiveFamily_union] at hfam
+          rcases Finset.mem_biUnion.mp hfam with ⟨j, _, hxj⟩
+          exact hJin _ (hp₁_in x hx hx0 hxl) j (Finset.mem_filter.mp hxj).2)
+        (fun x hx hcut => by
+          have hx_lt := (hp₁_sup x hx).1
+          have hx_inJ := (hp₁_sup x hx).2
+          have hmem_m : x ∈ markSet mask₁ := by rw [hmask₁_set]; exact Finset.mem_coe.mpr hcut
+          have hxZ₁ : (inducedOrigV S.graph M_CI0).getD x 0 ∈ Z₁_orig := by
+            have hxv : (inducedOrigV S.graph M_CI0).getD x 0 < S.graph.n :=
+              (subOrigV_getD_lt_and_pred hx_lt).1
+            refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hxv, ?_⟩
+            rw [hM_Z₁, flatLiftMask_inducedOrigV_ne_zero_iff S.graph M_CI0 mask₁ hxv]
+            exact ⟨x, hx_lt, hmem_m.2, rfl⟩
+          exact (hJCI _ hx_inJ).2 (hZ_eq_union ▸ Finset.mem_union_left _ hxZ₁))
+        i₁ i₂
+        (by
+          rw [inducedOrigV, subOrigV_getD_subNewId (hJlt _ (List.getElem_mem hpos))
+            (by simp only [markPred, decide_eq_true_eq]; exact hJM1 _ (List.getElem_mem hpos)), h0eq]
+          exact (D.flatInnerColumnLabels_eq_iff i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu)
+        (by
+          rw [inducedOrigV, subOrigV_getD_subNewId (hJlt _ (List.getElem_mem _))
+            (by simp only [markPred, decide_eq_true_eq]; exact hJM1 _ (List.getElem_mem _)), hleq]
+          exact (D.flatInnerColumnLabels_eq_iff i₂ (hJlt _ (hleq ▸ List.getElem_mem _))).mpr hv)
+        hind
+    rcases hor_end with h1 | h2
+    · exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₁).mpr (Or.inl h1)⟩,
+        hstep_pass3 J i₁ i₂ hJp hJlen hJCI hJin ⟨u, hu, hJhd⟩ ⟨v, hv, hJtl⟩ h1⟩
+    · -- Reverse `J` for the symmetric case `i₂ ∈ 𝒴₁`
+      have hJrev_p : IsSimplePath S.graph.adj J.reverse := by
+        refine ⟨by simp [hJp.1], List.nodup_reverse.mpr hJp.2.1, fun k hk => ?_⟩
+        rw [List.length_reverse] at hk
+        rw [List.getElem_reverse, List.getElem_reverse]
+        have hstep := hJp.2.2 (J.length - 1 - (k + 1)) (by omega)
+        have heq1 : J.length - 1 - (k + 1) + 1 = J.length - 1 - k := by omega
+        have hstep' : S.graph.adj.Adj (J[J.length - 1 - (k + 1)]'(by omega)) (J[J.length - 1 - k]'(by omega)) := by
+          simpa only [heq1] using hstep
+        exact hstep'.symm
+      have hJrev_hd : J.reverse.head? = some v := by rw [List.head?_reverse]; exact hJtl
+      have hJrev_tl : J.reverse.getLast? = some u := by rw [List.getLast?_reverse]; exact hJhd
+      have hJrev_in : ∀ x ∈ pathInner J.reverse, ∀ j : Fin w, x ∉ D.innerHVerts j := by
+        intro x hx j
+        have hxm : x ∈ pathInner J := by
+          -- `x ∈ pathInner J.reverse` implies `x ∈ J`, `x ≠ v`, `x ≠ u`
+          cases hJr : J.reverse with
+          | nil => simp [hJr, pathInner] at hx
+          | cons a t =>
+            rw [hJr] at hx hJrev_hd hJrev_tl
+            have ht_ne : t ≠ [] := by
+              intro ht; subst ht; have := congrArg List.length hJr; simp at this; omega
+            have ha_eq : a = v := Option.some.inj (by simpa using hJrev_hd)
+            have hgl_eq : t.getLast ht_ne = u := by
+              rw [List.getLast?_cons_of_ne_nil ht_ne, List.getLast?_eq_getLast_of_ne_nil ht_ne] at hJrev_tl
+              exact Option.some.inj hJrev_tl
+            have hx_drop : x ∈ t.dropLast := by simpa [pathInner] using hx
+            have hdrop := List.dropLast_append_getLast ht_ne
+            have hx_t : x ∈ t := by rw [← hdrop]; exact List.mem_append_left _ hx_drop
+            have hx_J : x ∈ J := List.mem_reverse.mp (hJr ▸ List.mem_cons_of_mem _ hx_t)
+            have hnd_r := hJrev_p.2.1; rw [hJr] at hnd_r
+            have hx_ne_v : x ≠ v := fun h => (List.nodup_cons.mp hnd_r).1 (ha_eq.symm ▸ h ▸ hx_t)
+            have hnd_t := (List.nodup_cons.mp hnd_r).2
+            rw [← hdrop, List.nodup_append] at hnd_t
+            have hx_ne_u : x ≠ u := fun h => hnd_t.2.2 x hx_drop _ (List.mem_singleton_self _) (h.trans hgl_eq.symm)
+            cases hJ : J with
+            | nil => exact (hJp.1 hJ).elim
+            | cons a' t' =>
+              have ht'_ne : t' ≠ [] := by intro ht'; subst ht'; simp [hJ] at hJlen
+              rw [hJ] at hx_J hJhd hJtl
+              have ha'_eq : a' = u := Option.some.inj (by simpa using hJhd)
+              have hgl'_eq : t'.getLast ht'_ne = v := by
+                rw [List.getLast?_cons_of_ne_nil ht'_ne, List.getLast?_eq_getLast_of_ne_nil ht'_ne] at hJtl
+                exact Option.some.inj hJtl
+              unfold pathInner; simp only [List.tail_cons]
+              rcases List.mem_cons.mp hx_J with rfl | hx_t'
+              · exact (hx_ne_u ha'_eq).elim
+              · have hdrop' := List.dropLast_append_getLast ht'_ne
+                rw [← hdrop', List.mem_append, List.mem_singleton, hgl'_eq] at hx_t'
+                rcases hx_t' with h | h
+                · exact h
+                · exact (hx_ne_v h).elim
+        exact hJin x hxm j
+      exact ⟨hstep_pass3 J.reverse i₂ i₁ hJrev_p (by simp; omega)
+          (fun x hx => hJCI x (List.mem_reverse.mp hx)) hJrev_in ⟨v, hv, hJrev_hd⟩ ⟨u, hu, hJrev_tl⟩ h2,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₂).mpr (Or.inl h2)⟩⟩
+  exact ⟨hZ_card, h𝒴_card, hZ_CI0, hH_noZ, hpO_noZ, hno_jumps⟩
+
+end
+
+end MinorDecomp.Wall

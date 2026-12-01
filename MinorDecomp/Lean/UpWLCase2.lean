@@ -1,0 +1,375 @@
+module
+
+public import MinorDecomp.Lean.UpWLCase2Fin
+
+/-!
+# Case 2 of Main Lemma 4.4 as a program
+
+In Case 2 of the loop the node `t` has its parent `p` in `P`, and
+`torso(p)` has at least `2^{2k} + 2` hyperedges. The program `upCase2` reads the hyperedge
+`e_t = hTorsoE[parHalf t]` of `torso(p)` toward `t`, writes `A = {e_t}` at the front of the array
+at `aP`, takes `tk` words from the tank, and calls Lemma 10.1 (`kpLemma101`) on `torso(p)` with
+the multiplicity `3`, the unbreakability `s'` of the torsos of `P` (invariant 6) and the rank
+bound `r = 2k`. Then `upC2Fin` runs the case that the result asks for.
+
+The paper calls Lemma 10.1 with `p = 4`. Our Lemma 10.1 returns a
+multiplicity-`p`-violator, which has `p + 1` hyperedges, so `p = 3` gives the four hyperedges
+that Case 2.3 needs.
+
+The time is that of Lemma 10.1 with `|A| = 1` and `λ(A) ≤ adhsize(𝒯) ≤ 2k`, and that of the
+end (`upC2Cost`). Both are bounds in `k` and `s'` only.
+-/
+
+public section
+
+open WordRAM WordRAM.Sep WordRAM.Std
+
+namespace MinorDecomp
+
+open SBDState DownWL HGraph
+
+/-- The time of Case 2: Lemma 10.1 with `|A| = 1` and `λ(A) ≤ 2k`, the end, and a constant. -/
+@[expose] def upC2Cost (wd : UpWd) : ℕ :=
+  kpLemma101Cost 1 (2 * wd.k) wd.s1 wd.k wd.r 3 wd.T + upFinCost wd + 400
+
+/-- **The work areas fit Lemma 10.1.** For an input `x` of Lemma 7.4 with `A = {e}` of order at
+most `2k`, multiplicity `3`, the numbers `s'`, `k` and `r = 2k` of the work areas, and the
+lists of the work areas, the facts on the sizes in the pre of Lemma 10.1 hold. -/
+lemma UpWd.Ok.kpBufs {wd : UpWd} {w k s wdP E : ℕ} (h : wd.Ok w k s wdP E) (hk : 1 ≤ k)
+    {x : KwMainIn} (hA : x.A.length = 1) (hs : x.s = wd.s1) (hkx : x.k = wd.k)
+    (hr : x.r = wd.r) (hp : x.p = 3) (hlam : x.S.toHGraph.lam x.A.toFinset ≤ 2 * k)
+    (hbA : x.bdA.length = wd.nrS) (hdb : x.dbuf.length = wd.nrS) (hxb : x.xbuf.length = wd.nrS)
+    (hzb : x.zbuf.length = wd.nrS) (hib : x.ibuf.length = wd.niS)
+    (hvO : x.vOut.length = wd.nvS) (hbO : x.bdOut.length = wd.nvS)
+    (hcb : x.cb.length = wd.T + 1) (hmb : x.mb.length = 4) (hqb : x.qb.length = wd.T + 1)
+    (hout : x.out.length = wd.noS) (hbest : x.best.length = wd.T)
+    (hla : x.arest.length = wd.L * wd.T + wd.T) :
+    x.T = wd.T ∧ 2 ^ x.S.toHGraph.lam x.A.toFinset ≤ wd.L ∧ x.BufOk w ∧
+      kpAMax x * x.r ≤ x.bdA.length ∧ kpAMax x * x.r ≤ x.dbuf.length ∧
+      kpAMax x * x.r ≤ x.xbuf.length ∧ kpAMax x * x.r + x.k ≤ x.zbuf.length ∧
+      kpAMax x + 2 * x.T + 1 ≤ x.ibuf.length ∧ kpAMax x * x.r + x.k + 4 < 2 ^ w ∧
+      2 ^ x.S.toHGraph.lam x.A.toFinset * x.T + x.best.length ≤ x.arest.length := by
+  have hT : x.T = wd.T := by
+    show x.p * x.s ^ x.r = wd.T
+    rw [hp, hs, hr, h.T_eq]
+  have hL2 : 2 ^ x.S.toHGraph.lam x.A.toFinset ≤ wd.L := by
+    unfold UpWd.L
+    rw [h.k_eq]
+    exact Nat.pow_le_pow_right (by norm_num) hlam
+  have hLT : 2 ^ x.S.toHGraph.lam x.A.toFinset * x.T ≤ wd.L * wd.T := by
+    rw [hT]; exact Nat.mul_le_mul_right _ hL2
+  have hAM : kpAMax x ≤ wd.AM := by
+    unfold kpAMax UpWd.AM
+    rw [hA]; omega
+  have hAMr : kpAMax x * x.r ≤ wd.AM * wd.r := by
+    rw [hr]; exact Nat.mul_le_mul_right _ hAM
+  have hAM1 : 1 ≤ wd.AM := by unfold UpWd.AM; omega
+  have hr1 : wd.r ≤ wd.AM * wd.r := Nat.le_mul_of_pos_left _ hAM1
+  have hnr : wd.nrS = wd.AM * wd.r + wd.k := by unfold UpWd.nrS; rw [Nat.mul_comm]
+  have hnv : wd.nvS = wd.r * wd.niS := rfl
+  have hni : wd.niS = wd.AM + 2 * wd.T + 1 := rfl
+  have hno : wd.noS = HGraph.chipTreeMaxNodes wd.s1 wd.k * (wd.T + 1) := rfl
+  have hAMe : wd.AM = 1 + wd.L * wd.T := rfl
+  have hb := h.big
+  unfold UpWd.big at hb
+  have hs1 : 1 ≤ wd.s1 := by
+    rw [h.s1_eq]
+    unfold upBound
+    have : 0 < 2 * k * (2 ^ (2 * k) + 1) := Nat.mul_pos (by omega) (Nat.succ_pos _)
+    omega
+  have hk1 : 1 ≤ wd.k := by rw [h.k_eq]; exact hk
+  refine ⟨hT, hL2, ⟨by omega, by omega, ?_, ?_, ?_, ?_, ?_, by omega, by omega, ?_, ?_, by omega,
+    by omega, by omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, by omega, by omega, by omega,
+    by omega, ?_, ?_, ?_⟩
+  · rw [hA, hr, hbA]; omega
+  · rw [hA, hr, hdb]; omega
+  · rw [hA, hr, hxb]; omega
+  · rw [hA, hr, hkx, hzb]; omega
+  · rw [hA, hT, hib]; omega
+  · rw [hr, hib, hvO, hnv]
+  · rw [hr, hib, hbO, hnv]
+  · rw [hs, hkx, hT, hout, hno]
+  · rw [hA, hr, hkx]; omega
+  · rw [hib]; omega
+  · rw [hA, hla]; omega
+  · rw [hs]; omega
+  · rw [hout]; omega
+  · rw [hvO]; omega
+  · rw [hbO]; omega
+  · rw [hbest]; omega
+  · rw [hT, hib]; omega
+  · rw [hkx]; omega
+  · rw [hbest, hla]; omega
+
+wram_def upCase2 (kpP finP : ℕ) (sbdDescP, t, p, hp, psP, wdP) {
+  hgD := mem[sbdDescP + 1]
+  hNodeP := mem[sbdDescP + 12]
+  hTP := mem[sbdDescP + 17]
+  eToHP := mem[sbdDescP + 21]
+  et := mem[hTP + hp]
+  s1 := mem[wdP]
+  k := mem[wdP + 1]
+  r := mem[wdP + 2]
+  tt := mem[wdP + 3]
+  sI := mem[wdP + 4]
+  sQ := mem[wdP + 5]
+  bsz := mem[wdP + 6]
+  tk := mem[wdP + 7]
+  frP := mem[wdP + 9]
+  aP := mem[wdP + 10]
+  bdAP := mem[wdP + 11]
+  dP := mem[wdP + 12]
+  xsP := mem[wdP + 13]
+  zP := mem[wdP + 14]
+  emAP := mem[wdP + 15]
+  iP := mem[wdP + 16]
+  emP := mem[wdP + 17]
+  vOutP := mem[wdP + 18]
+  bdOutP := mem[wdP + 19]
+  hdrP := mem[wdP + 20]
+  cP := mem[wdP + 21]
+  cntP := mem[wdP + 22]
+  mP := mem[wdP + 23]
+  qP := mem[wdP + 24]
+  outP := mem[wdP + 25]
+  posP := mem[wdP + 26]
+  bestP := mem[wdP + 27]
+  resP := mem[wdP + 28]
+  enP := mem[wdP + 29]
+  offP := mem[wdP + 30]
+  fP := mem[wdP + 31]
+  tP := mem[wdP + 32]
+  stP := mem[wdP + 33]
+  hP := mem[wdP + 34]
+  foP := offP + 2
+  mem[aP] := et
+  blk := mem[frP]
+  nb := blk + tk
+  mem[frP] := nb
+  v := kpP(hgD, aP, 1, bdAP, dP, xsP, zP, emAP, iP, emP, vOutP, bdOutP, hdrP, cP, cntP, mP, qP,
+    outP, posP, bestP, resP, s1, k, r, 3, eToHP, hNodeP, p, tt, enP, foP, fP, tP, stP, hP, sI, sQ,
+    blk, bsz)
+  z := finP(sbdDescP, t, p, v, psP, wdP)
+  return 0
+}
+
+/-- The input of `upCase2`: the loop's data, the work areas with `E = capE`, the room `M`, and
+the tank at `fr` of `R` words. -/
+structure UpC2In where
+  G : HGraph ℕ ℕ
+  L : SBDLayout
+  k : ℕ
+  s : ℕ
+  S0 : SBDState
+  q : List ℕ
+  i : ℕ
+  S : SBDState
+  ps : List ℕ
+  wd : UpWd
+  E : ℕ
+  M : ℕ
+  fr : ℕ
+  R : ℕ
+
+/-- **Case 2 of Main Lemma 4.4.** For `t = q[i]` with parent `p = parNode t` and the half-edge
+`parHalf t` of `p`, with the facts of Case 2 (`UpC2Ctx`) and a tank of `R ≥ tk` words, `upCase2`
+takes a step of the loop (`UpStepOk`) with at most `upRoom2` new entries in each array of the
+store, and uses `tk` words of the tank. -/
+@[expose] def upCase2Spec (w : ℕ) : Spec UpC2In where
+  pre := fun x args => ⨆ (psP : ℕ) (wdP : ℕ),
+    ⌜args = [x.L.descP, x.q.getD x.i 0, x.S.parNode (x.q.getD x.i 0),
+        x.S.parHalf (x.q.getD x.i 0), psP, wdP] ∧
+      UpC2Ctx w x.G x.L x.k x.s x.S0 x.q x.i x.S x.ps x.wd wdP x.E x.M psP ∧
+      x.wd.tk ≤ x.R ∧ x.fr + x.R < 2 ^ w⌝ *
+    sbdAssn x.L x.S * Assn.list psP x.ps * Assn.list wdP x.wd.desc * x.wd.areas x.E *
+    (x.wd.frP ↦ x.fr) * Assn.tank x.fr x.R
+  post := fun x args r => ⨆ (psP : ℕ) (wdP : ℕ) (S' : SBDState) (ps' : List ℕ),
+    ⌜args = [x.L.descP, x.q.getD x.i 0, x.S.parNode (x.q.getD x.i 0),
+        x.S.parHalf (x.q.getD x.i 0), psP, wdP] ∧ r = 0 ∧
+      UpStepOk x.G x.k x.s x.S0 x.q x.i x.S x.ps S' ps' 0 ∧ DwRes x.L w x.S (upRoom2 x.wd) S' ∧
+      ps'.length = x.ps.length⌝ *
+    sbdAssn x.L S' * Assn.list psP ps' * Assn.list wdP x.wd.desc * x.wd.areas x.E *
+    (x.wd.frP ↦ x.fr + x.wd.tk) * Assn.tank (x.fr + x.wd.tk) (x.R - x.wd.tk)
+
+set_option maxHeartbeats 8000000 in
+theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
+    (hp : pr.procs[f]? = some (upCase2 kpP finP))
+    (hkp : Meets w pr kpP ((kpLemma101Spec w).withCost fun x _ =>
+      kpLemma101Cost x.z.y.x.A.length (x.z.y.x.S.toHGraph.lam x.z.y.x.A.toFinset) x.z.y.x.s
+        x.z.y.x.k x.z.y.x.r x.z.y.x.p x.z.y.x.best.length))
+    (hfin : Meets w pr finP ((upC2FinSpec w).withCost fun x _ => upFinCost x.wd)) :
+    Meets w pr f ((upCase2Spec w).withCost fun x _ => upC2Cost x.wd) := by
+  sep_enter ⟨G, L, k, s, S0, q, i, S, ps, wd, E, M, fr, R⟩ with hC htk hfrW
+  have hC' := hC
+  obtain ⟨hJ, hq, ⟨ht_lt, ht_act, ht_int, htP⟩, hbig, hk1, hOk, hE, hcap, hroom, hAd, hpsW⟩ := hC'
+  subst hE
+  have hV := hJ.va.1
+  set t := q.getD i 0 with ht_def
+  let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
+  have ht2 : 2 ≤ S.activeTree.degree tN := hV.two_le_degree' tN ht_int
+  have htr : t ≠ S.root := fun h => htP (h ▸ hJ.inv.root)
+  have hpP : S.parNode t ∈ upP S0 S ps := hJ.par_mem hq ht_def.symm ht2 htP
+  obtain ⟨hp_lt, hp_act⟩ := hJ.inv.act _ hpP
+  let pN : S.ActiveNode := ⟨S.parNode t, hp_lt, hp_act⟩
+  have hpd : 2 ≤ S.activeTree.degree pN := hJ.inv.int pN hpP
+  have hhm : S.parHalf t ∈ S.nodeHalfEdges (S.parNode t) := (hV.parHalf_edge tN pN htr rfl hpd).1
+  have hact : S.isActiveH (S.parHalf t) := (hV.parHalf_spec tN htr).2.2
+  have hmem := hV.hTorsoE_mem_kpR pN hpd hhm
+  have hlam : S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ 2 * k := by
+    have h1 : S.hg.toHGraph.lam {S.hTorsoE.getD (S.parHalf t) 0} ≤ hJ.va.1.toSBD.adhSize :=
+      arena_lam_singleton_le hJ.va hmem.1
+    have h2 := hJ.inv.adh
+    have e : [S.hTorsoE.getD (S.parHalf t) 0].toFinset = {S.hTorsoE.getD (S.parHalf t) 0} := rfl
+    rw [e]; omega
+  have hph : S.parHalf t < S.hTorsoE.length := by
+    rw [hV.len_hTorsoE]
+    unfold SBDState.isActiveH SBDState.isActiveTE at hact
+    obtain ⟨⟨-, h1, -⟩, h2⟩ := hact
+    have := hV.teNext_le
+    omega
+  have het_g : S.hTorsoE[S.parHalf t]'hph = S.hTorsoE.getD (S.parHalf t) 0 :=
+    (List.getD_eq_getElem _ _ _).symm
+  have hlamK : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ 2 ^ (2 * k) :=
+    Nat.pow_le_pow_right (by norm_num) hlam
+  have hn : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset *
+      (2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) ≤ wd.tk := by
+    rw [hOk.tk_eq, hOk.bsz_eq]
+    exact Nat.mul_le_mul_right _ hlamK
+  have hmono : kpLemma101Cost 1 (S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset)
+      wd.s1 wd.k wd.r 3 wd.T ≤ kpLemma101Cost 1 (2 * wd.k) wd.s1 wd.k wd.r 3 wd.T :=
+    kpLemma101Cost_mono (by rw [hOk.k_eq]; exact hlam)
+  have hU : (hJ.va.1.toSBD.torso pN).IsUnbreakable wd.s1 wd.k := by
+    rw [hOk.s1_eq, hOk.k_eq]
+    exact hJ.va.1.toSBD.torso_isUnbreakable_of_set hpd (hJ.inv.unbrP pN hpP)
+  have hLc : LcAddrs w L.hgL S.hg := by
+    unfold LcAddrs
+    exact ⟨hAd.hgDescP, hAd.hgVDegP, hAd.hgVIncHeadP, hAd.hgVMarkP, hAd.hgEIncHeadP, hAd.hgIncVP,
+      hAd.hgIncEP, hAd.hgViNextP, hAd.hgEiNextP⟩
+  have hbW := hOk.big
+  unfold UpWd.big at hbW
+  have hwdW := hOk.wdW; have hfrPW := hOk.frW; have haPW := hOk.aPW; have hbdAW := hOk.bdAPW
+  have hdPW := hOk.dPW; have hxsW := hOk.xsPW; have hzPW := hOk.zPW; have hemAW := hOk.emAPW
+  have hiPW := hOk.iPW; have hemPW := hOk.emPW; have hvOW := hOk.vOutPW
+  have hbdOW := hOk.bdOutPW; have hhdrW := hOk.hdrPW; have hcPW := hOk.cPW
+  have hcntW := hOk.cntPW; have hmPW := hOk.mPW; have hqPW := hOk.qPW; have houtW := hOk.outPW
+  have hposW := hOk.posPW; have hbestW := hOk.bestPW; have hresW := hOk.resPW
+  have henW := hOk.enPW; have hoffW := hOk.offPW; have hfPW := hOk.fPW; have htPW := hOk.tPW
+  have hstW := hOk.stPW; have hhPW := hOk.hPW
+  have hTe := hOk.T_eq; have hsIe := hOk.sI_eq; have hsQe := hOk.sQ_eq
+  have hD := hAd.descP; have hTEP := hAd.hTorsoEP
+  sep_apply (wd.areas_eq S.hg.capE)
+  have hla : la.length = wd.L * wd.T + wd.T := by assumption
+  have hlm : lm.length = 4 := by assumption
+  have hlf : lf.length = wd.L * wd.T := by assumption
+  sep_apply (wd.areasK_eq S.hg.capE a0 la lm o0 o1 lf)
+  have l1 : wbdA.length = wd.nrS := by assumption
+  have l2 : wdbuf.length = wd.nrS := by assumption
+  have l3 : wxbuf.length = wd.nrS := by assumption
+  have l4 : wzbuf.length = wd.nrS := by assumption
+  have l5 : wibuf.length = wd.niS := by assumption
+  have l6 : wvOut.length = wd.nvS := by assumption
+  have l7 : wbdOut.length = wd.nvS := by assumption
+  have l8 : wcb.length = wd.T + 1 := by assumption
+  have l9 : wqb.length = wd.T + 1 := by assumption
+  have l10 : wout.length = wd.noS := by assumption
+  have l11 : wbest.length = wd.T := by assumption
+  have l12 : wen.length = wd.L := by assumption
+  have l13 : wF.length = wd.T := by assumption
+  have l14 : wTw.length = wd.T := by assumption
+  have l15 : wstk.length = wd.T := by assumption
+  have l16 : wnodeOut.length = wd.L := by assumption
+  have l17 : wgb.length = wd.nvS := by assumption
+  have l18 : wtc.length = 2 * wd.nvS := by assumption
+  have l19 : wmo1.length = wd.AM := by assumption
+  have l20 : wmo2.length = wd.AM := by assumption
+  obtain ⟨hTx, hL2, hBuf, hb1, hb2, hb3, hb4, hb5, hb6, hb7⟩ := hOk.kpBufs (x := ⟨L.hgL, S.hg,
+    [S.hTorsoE.getD (S.parHalf t) 0], la, wbdA, wdbuf, wxbuf, wzbuf, wibuf, wvOut, wbdOut, wcb, lm,
+    wqb, wout, wbest, wd.s1, wd.k, wd.r, 3⟩) hk1 rfl rfl rfl rfl rfl hlam l1 l2 l3 l4 l5 l6 l7 l8
+    hlm l9 l10 l11 hla
+  obtain ⟨hOkOn, hEH, hne, -⟩ := hJ.va.kp101_pre pN hpd hhm (w := w) (x := ⟨L.hgL, S.hg,
+    [S.hTorsoE.getD (S.parHalf t) 0], la, wbdA, wdbuf, wxbuf, wzbuf, wibuf, wvOut, wbdOut, wcb, lm,
+    wqb, wout, wbest, wd.s1, wd.k, wd.r, 3⟩) rfl rfl hU
+    (by show _ ≤ wd.r; rw [hOk.r_eq]; exact hJ.inv.adh) hBuf hLc
+  have hL2' : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ wd.L := hL2
+  have hen : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ wen.length := by
+    omega
+  have hF : 3 * wd.s1 ^ wd.r ≤ wF.length := by omega
+  have hTw : 3 * wd.s1 ^ wd.r ≤ wTw.length := by omega
+  have hstk : 3 * wd.s1 ^ wd.r ≤ wstk.length := by omega
+  have hfo : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset *
+      (3 * wd.s1 ^ wd.r) ≤ lf.length := by
+    rw [hlf, ← hTe]; exact Nat.mul_le_mul_right _ hL2'
+  have hsI : wd.r * (3 * wd.s1 ^ wd.r) ≤ wd.sI := by rw [← hTe, hsIe]
+  have hsQ : wd.r * wd.r * (3 * wd.s1 ^ wd.r) ≤ wd.sQ := by rw [← hTe, hsQe]
+  have hTsI : 3 * wd.s1 ^ wd.r + wd.sI + 2 < 2 ^ w := by omega
+  have h23 : 23 < 2 ^ w := by omega
+  have hNB : 2 * 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤
+      2 * 2 ^ (2 * k) := by omega
+  have hblk : fr + 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset *
+      (2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) < 2 ^ w := by omega
+  have hfoW : wd.offP + 2 + lf.length < 2 ^ w := by omega
+  have haW : wd.aP + ([S.hTorsoE.getD (S.parHalf t) 0].length + la.length) < 2 ^ w := by
+    simp only [List.length_singleton]; omega
+  have hqW : wd.qP + (3 * wd.s1 ^ wd.r + 1) < 2 ^ w := by omega
+  sep_apply (sbdAssn_unfold L S)
+  sep_apply (sbdEdgeAssn_unfold L S)
+  sep_apply (sbdArenaAssn_unfold L S)
+  sep_apply (sbd_list_23_eq L)
+  sep_step; sep_step; sep_step; sep_step
+  sep_apply (sbd_list_23_eq L).symm
+  sep_step; rw [het_g] at *; try subst et
+  sep_apply (wd.desc_eq wdP)
+  sep_apply (show (wdP + 3 ↦ wd.T) = (wdP + 3 ↦ 3 * wd.s1 ^ wd.r) by rw [hTe])
+  sep_apply (show (wdP + 6 ↦ wd.bsz) = (wdP + 6 ↦ 2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) by
+    rw [hOk.bsz_eq])
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_apply (show (wdP + 3 ↦ 3 * wd.s1 ^ wd.r) = (wdP + 3 ↦ wd.T) by rw [hTe])
+  sep_apply (show (wdP + 6 ↦ 2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) = (wdP + 6 ↦ wd.bsz) by
+    rw [hOk.bsz_eq])
+  sep_apply (wd.desc_eq wdP).symm
+  sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_apply (show (wd.aP ↦ S.hTorsoE.getD (S.parHalf t) 0) * Assn.list (wd.aP + 1) la =
+    Assn.list wd.aP ([S.hTorsoE.getD (S.parHalf t) 0] ++ la) from rfl)
+  sep_apply (tank_cut (h := fr) (R := R) hn htk)
+  sep_step from (⟨⟨⟨⟨L.hgL, S.hg, [S.hTorsoE.getD (S.parHalf t) 0], la, wbdA, wdbuf, wxbuf, wzbuf,
+    wibuf, wvOut, wbdOut, wcb, lm, wqb, wout, wbest, wd.s1, wd.k, wd.r, 3⟩, S.eToH, S.hNode,
+    S.parNode t⟩, wen⟩, lf, wF, wTw, wstk, 2 * 2 ^ (2 * k)⟩ : Kp101In)
+  have hout : Kp101Out S.hg.toHGraph (kpR S.eToH S.hNode (S.parNode t)) wd.s1 k 3 wd.T
+      [S.hTorsoE.getD (S.parHalf t) 0] v Es mb' := by
+    rwa [← hOk.k_eq, hTe]
+  have hfo' : v ≠ 1 → fo'.take Es.length = pwEnds 1 Es := by assumption
+  have hal : ar.length + Es.flatten.length = wd.L * wd.T + wd.T := by
+    have : ar.length + Es.flatten.length = la.length := by assumption
+    omega
+  have hmb' : mb'.length = 4 := by
+    have : mb'.length = lm.length := by assumption
+    omega
+  have hfol : fo'.length = wd.L * wd.T := by
+    have : fo'.length = lf.length := by assumption
+    omega
+  sep_apply (show Assn.list wd.aP ([S.hTorsoE.getD (S.parHalf t) 0] ++ (Es.flatten ++ ar)) =
+    (wd.aP ↦ S.hTorsoE.getD (S.parHalf t) 0) * Assn.list (wd.aP + 1) (Es.flatten ++ ar) from rfl)
+  sep_apply (sbdArenaAssn_unfold L S).symm
+  sep_apply (sbdEdgeAssn_unfold L S).symm
+  sep_apply (sbdAssn_unfold L S).symm
+  sep_apply (wd.le_areasK (E := S.hg.capE) (a0 := S.hTorsoE.getD (S.parHalf t) 0)
+    (la := Es.flatten ++ ar) (lm := mb') (o0 := o0) (o1 := o1) (lf := fo')
+    ⟨(by omega : bdA'.length = wd.nrS), (by omega : dbuf'.length = wd.nrS),
+      (by omega : xbuf'.length = wd.nrS), (by omega : zbuf'.length = wd.nrS),
+      (by omega : ibuf'.length = wd.niS), (by omega : vOut'.length = wd.nvS),
+      (by omega : bdOut'.length = wd.nvS), (by omega : cb'.length = wd.T + 1),
+      (by omega : qb'.length = wd.T + 1), (by omega : out'.length = wd.noS),
+      (by omega : best'.length = wd.T), (by omega : en'.length = wd.L),
+      (by omega : F'.length = wd.T), (by omega : Tw'.length = wd.T),
+      (by omega : stk'.length = wd.T), l16, l17, l18, l19, l20⟩)
+  sep_step from (⟨G, L, k, s, S0, q, i, S, ps, wd, S.hg.capE, M, v, Es, ar, mb', o0, o1, fo'⟩ :
+    UpC2FIn)
+  sep_run
+  try simp only [List.length_singleton, l11]
+  unfold upC2Cost
+  omega
+
+end MinorDecomp

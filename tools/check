@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Build the library and check it: the root file imports every file, no forbidden words appear,
+# every declaration uses only Lean's three standard axioms, the challenge has the library's
+# definitions, and the challenge project is up to date. Prints CHECK PASSED at the end.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+python3 tools/gen_root.py --check
+if grep -rn -E '\b(sorry|native_decide|ofReduceBool|implemented_by|extern|admit)\b|^\s*axiom ' MinorDecomp Checks Comparator/Solution.lean --include='*.lean'; then
+  echo "CHECK FAILED: forbidden word above"; exit 1
+fi
+# `Comparator` builds Comparator/Challenge.lean and Comparator/Solution.lean.
+lake build MinorDecomp Checks Comparator
+# The constants that the statements of the challenge depend on are those of the library.
+lake env lean --run tools/check_challenge.lean
+# Comparator/Challenge.lean and the project challenge/, whose definitions must be byte for byte
+# those of WordRAM/Model.lean and MinorDecomp/Statement/.
+python3 tools/gen_challenge.py --check challenge
+echo "CHECK PASSED"

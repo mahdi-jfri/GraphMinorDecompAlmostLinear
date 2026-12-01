@@ -1,0 +1,863 @@
+module
+
+public import MinorDecomp.Nest.L108CylRays
+public import MinorDecomp.Nest.L108OutParts
+public import MinorDecomp.Nest.Lemma108Prog
+public import WordRAM.Std.Array
+public import WordRAM.Module
+import WordRAM.Sep.Tactic
+
+/-!
+# Output assembly for Lemma 10.8 (`l108Out`)
+
+Word-RAM implementation and proof of the output assembly step of `splitEntry`:
+given the parent state `encodeBankedCylinder I.cyl`, the Lemma 10.7 planar input `I107.enc`,
+the drawing `d.words`, the assignment `encParts [Z₂l, sideWords n side]`, and the Lemma 10.7
+children `bc.childrenWords`, writes the two child states (`l108State.rep` for
+`dr.childCyl bc (toOp 0)` and `dr.childCyl bc (toOp 1)`) and the pasting glue (`l108GlueRep` for
+`dr.pic.Z ∪ Z₂`, `bc.emb (toOp 0)`, `bc.emb (toOp 1)`, `bc.twoHoleDisk (dr.hole_ports bc)`) in
+`splitEntrySpec`'s exact 6-word header + contiguous payload layout, in linear time and memory.
+
+* `l108OutPlanarInput`: constructs the `Lemma107PlanarInput` corresponding to a `SplitInput.Drawn`.
+* `l108OutKmap` / `l108OutKmap_meets`: builds the `x`-word child radial index arrays `dr.kmap opL`
+  and `dr.kmap opR` from the gap arrays in `I107.enc`.
+* `l108Out` / `l108OutSpec` / `l108Out_meets`: full output builder writing the 6-word header,
+  the two child states (via `l108CylRaysW`), and the 6-part glue (via `l108OutGlue`).
+* `l108OutMod` / `l108OutMod_meets`: self-contained `WordRAM.Module String` packaging all
+  procedures.
+-/
+
+namespace MinorDecomp
+
+open WordRAM WordRAM.Sep WordRAM.Std
+open SplitInput (opL opR)
+open SplitInput.Drawn (toOp)
+
+@[expose] public section
+
+/-! ## Bridging `SplitInput.Drawn` to `Lemma107PlanarInput` -/
+
+/-- The `Lemma107PlanarInput` corresponding to a `SplitInput.Drawn`. -/
+noncomputable def l108OutPlanarInput {p B x M : ℕ} {I : SplitInput p B x M} {D : ℕ → ℕ}
+    (dr : I.Drawn D) : Lemma107PlanarInput where
+  p := p
+  n := x
+  S := I.S
+  R := I.cyl.R
+  T := I.cyl.T
+  hR := I.cyl.hR
+  arcChoice := I.cyl.arcChoice
+  s := I.t
+  C := I.cyl.C
+  hN := I.cyl.hN
+  K := I.t
+  P := I.rotRay dr.pc.shift
+  c := I.cropC.1
+  r := max (D p) p * x
+  blk := dr.pc.blk
+  L := dr.pc.bandL
+  Gd := dr.pc.guardPaths
+  gpairs := dr.pc.guardPairs
+  nG := dr.pc.nG
+  gap := dr.pc.gap
+
+/-! ## Building the child radial index arrays `dr.kmap opL` and `dr.kmap opR` -/
+
+/-- Build `List.ofFn (fun idx : Fin x => (dr.kmap opL idx).1)` at `f0P` and the `opR` array at
+`f1P` from the gap parts `5` and `6` of `(l108OutPlanarInput dr).enc` at `in107P`. -/
+wram_def l108OutKmap (matchP : ℕ) (in107P, t, x, shift, f0P, f1P) {
+  g0S := mem[in107P + 6]
+  g1S := mem[in107P + 7]
+  g1E := mem[in107P + 8]
+  nG0 := g1S - g0S
+  nG1 := g1E - g1S
+  h := x / 2
+  half := t / 2
+  z1 := matchP(in107P + g0S, nG0, half - x - shift, h, f0P)
+  z2 := matchP(in107P + g0S, nG0, half - shift, h, f0P + h)
+  z3 := matchP(in107P + g1S, nG1, t - shift, h, f1P)
+  z4 := matchP(in107P + g1S, nG1, t - x - shift, h, f1P + h)
+  return 0
+}
+
+/-- Logical index for `l108OutKmap`. -/
+structure L108OutKmapIdx (D : ℕ → ℕ) where
+  p : ℕ
+  B : ℕ
+  x : ℕ
+  M : ℕ
+  I : SplitInput p B x M
+  dr : I.Drawn D
+
+/-- Specification of `l108OutKmap`. -/
+noncomputable def l108OutKmapSpec (w : ℕ) (D : ℕ → ℕ) : Spec (L108OutKmapIdx D) where
+  pre := fun idx args => ⨆ (in107P : ℕ) (f0P : ℕ) (f1P : ℕ),
+    let I107 := l108OutPlanarInput idx.dr
+    ⌜args = [in107P, idx.I.t, idx.x, idx.dr.pc.shift, f0P, f1P] ∧ 1 < 2 ^ w ∧
+      idx.I.t < 2 ^ w ∧
+      in107P + I107.enc.length < 2 ^ w ∧ f0P + idx.x < 2 ^ w ∧ f1P + idx.x < 2 ^ w⌝ *
+    Assn.list in107P I107.enc * Assn.free f0P idx.x * Assn.free f1P idx.x
+  post := fun idx args v => ⨆ (in107P : ℕ) (f0P : ℕ) (f1P : ℕ),
+    let I107 := l108OutPlanarInput idx.dr
+    ⌜args = [in107P, idx.I.t, idx.x, idx.dr.pc.shift, f0P, f1P] ∧ v = 0⌝ *
+    Assn.list in107P I107.enc *
+    Assn.list f0P (List.ofFn (fun i : Fin idx.x => (idx.dr.kmap opL i).1)) *
+    Assn.list f1P (List.ofFn (fun i : Fin idx.x => (idx.dr.kmap opR i).1))
+
+set_option maxHeartbeats 2000000 in
+/-- `l108OutKmap` meets `l108OutKmapSpec` in time `130 * (nG opL + nG opR) + 220`. -/
+theorem l108OutKmap_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f matchP : ℕ}
+    (hp : p.procs[f]? = some (l108OutKmap matchP))
+    (hmatch : Meets w p matchP ((l108OutMatchRangeSpec w).withCost fun I _ =>
+      65 * I.G.length + 30)) :
+    Meets w p f ((l108OutKmapSpec w D).withCost fun idx _ =>
+      130 * (idx.dr.pc.nG opL + idx.dr.pc.nG opR) + 220) := by
+  sep_enter idx with hw htW hin107 hf0 hf1
+  let I107 := l108OutPlanarInput idx.dr
+  let G0 : List ℕ := List.ofFn (fun k : Fin (idx.dr.pc.nG opL) => (idx.dr.pc.gap opL k).1)
+  let G1 : List ℕ := List.ofFn (fun k : Fin (idx.dr.pc.nG opR) => (idx.dr.pc.gap opR k).1)
+  have hlen7 : I107.parts.length = 7 := l108Out_i107Parts_length I107
+  have hp5 : I107.parts.getD 5 [] = G0 := by rw [l108Out_i107Parts_eq]; rfl
+  have hp6 : I107.parts.getD 6 [] = G1 := by rw [l108Out_i107Parts_eq]; rfl
+  have hG0len : G0.length = idx.dr.pc.nG opL := List.length_ofFn
+  have hG1len : G1.length = idx.dr.pc.nG opR := List.length_ofFn
+  have hEncLen : I107.enc.length = 9 + I107.parts.flatten.length := by
+    change (encParts I107.parts).length = _
+    rw [encParts_length, hlen7, List.length_flatten]
+  have hEncLen2 : (l108OutPlanarInput idx.dr).enc.length = 9 + I107.parts.flatten.length := hEncLen
+  have hEncLen3 : (encParts I107.parts).length = 9 + I107.parts.flatten.length := hEncLen
+  have hs5 : (l108OutPlanarInput idx.dr).enc[6]'(by omega) = partStart I107.parts 5 := by
+    change (encParts I107.parts)[6]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by omega)
+  have hs6 : (l108OutPlanarInput idx.dr).enc[7]'(by omega) = partStart I107.parts 6 := by
+    change (encParts I107.parts)[7]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by omega)
+  have hs7 : (l108OutPlanarInput idx.dr).enc[8]'(by omega) = partStart I107.parts 7 := by
+    change (encParts I107.parts)[8]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by omega)
+  have hsucc5 : partStart I107.parts 6 = partStart I107.parts 5 + idx.dr.pc.nG opL := by
+    rw [partStart_succ I107.parts (by omega), hp5, hG0len]
+  have hsucc6 : partStart I107.parts 7 = partStart I107.parts 6 + idx.dr.pc.nG opR := by
+    rw [partStart_succ I107.parts (by omega), hp6, hG1len]
+  have hle7 : partStart I107.parts 7 ≤ I107.enc.length := by
+    change partStart I107.parts 7 ≤ (encParts I107.parts).length
+    rw [← hlen7]; exact (partStart_length I107.parts).le
+  have hx128 : 128 ≤ idx.x := idx.I.x_ge
+  have hxEven : 2 ∣ idx.x := idx.I.hx_even
+  have hxHalf : idx.x = idx.x / 2 + idx.x / 2 := by omega
+  have htGe : 128 * idx.x ≤ idx.I.t := idx.I.t_ge
+  have hsh : idx.dr.pc.shift + idx.x ≤ idx.I.t / 2 := l108Out_shift_le_half_sub_x (dr := idx.dr)
+  -- Check `I.t - shift + x / 2 ≤ I.t` from the last red gap of `opR`
+  have hR1End : idx.I.t - idx.dr.pc.shift + idx.x / 2 ≤ idx.I.t := by
+    have hpos : 0 < idx.x / 2 := by omega
+    let last : Fin (idx.x / 2) := ⟨idx.x / 2 - 1, by omega⟩
+    have hv := l108Out_cRed_gap_val1 (dr := idx.dr) last
+    have hlt := (idx.dr.pc.gap opR (idx.dr.cRed opR last)).2
+    have hlast : last.1 = idx.x / 2 - 1 := rfl
+    omega
+  -- Build the 4 `L108OutMatchIdx` targets
+  let m0R : L108OutMatchIdx :=
+    ⟨G0, idx.I.t / 2 - idx.x - idx.dr.pc.shift, idx.x / 2,
+      fun i => ⟨(idx.dr.cRed opL i).1, by rw [hG0len]; exact (idx.dr.cRed opL i).2⟩⟩
+  let m0B : L108OutMatchIdx :=
+    ⟨G0, idx.I.t / 2 - idx.dr.pc.shift, idx.x / 2,
+      fun j => ⟨(idx.dr.cBlue opL j).1, by rw [hG0len]; exact (idx.dr.cBlue opL j).2⟩⟩
+  let m1R : L108OutMatchIdx :=
+    ⟨G1, idx.I.t - idx.dr.pc.shift, idx.x / 2,
+      fun i => ⟨(idx.dr.cRed opR i).1, by rw [hG1len]; exact (idx.dr.cRed opR i).2⟩⟩
+  let m1B : L108OutMatchIdx :=
+    ⟨G1, idx.I.t - idx.x - idx.dr.pc.shift, idx.x / 2,
+      fun j => ⟨(idx.dr.cBlue opR j).1, by rw [hG1len]; exact (idx.dr.cBlue opR j).2⟩⟩
+  have hG0inj : ∀ k₁ k₂ : Fin G0.length, G0[k₁.1]'k₁.2 = G0[k₂.1]'k₂.2 → k₁ = k₂ := by
+    intro k₁ k₂ heq
+    have h1 : k₁.1 < idx.dr.pc.nG opL := hG0len ▸ k₁.2
+    have h2 : k₂.1 < idx.dr.pc.nG opL := hG0len ▸ k₂.2
+    simp only [G0, List.getElem_ofFn] at heq
+    have := l108Out_gap_unique (dr := idx.dr) opL (k₁ := ⟨k₁.1, h1⟩) (k₂ := ⟨k₂.1, h2⟩) heq
+    exact Fin.ext (Fin.mk.inj_iff.mp this)
+  have hG1inj : ∀ k₁ k₂ : Fin G1.length, G1[k₁.1]'k₁.2 = G1[k₂.1]'k₂.2 → k₁ = k₂ := by
+    intro k₁ k₂ heq
+    have h1 : k₁.1 < idx.dr.pc.nG opR := hG1len ▸ k₁.2
+    have h2 : k₂.1 < idx.dr.pc.nG opR := hG1len ▸ k₂.2
+    simp only [G1, List.getElem_ofFn] at heq
+    have := l108Out_gap_unique (dr := idx.dr) opR (k₁ := ⟨k₁.1, h1⟩) (k₂ := ⟨k₂.1, h2⟩) heq
+    exact Fin.ext (Fin.mk.inj_iff.mp this)
+  have hm0R_hit : ∀ j : Fin m0R.cnt, m0R.G[(m0R.tgt j).1]'(m0R.tgt j).2 = m0R.lo + j.1 := by
+    intro j; simp only [m0R, G0, List.getElem_ofFn]; exact l108Out_cRed_gap_val0 (dr := idx.dr) j
+  have hm0B_hit : ∀ j : Fin m0B.cnt, m0B.G[(m0B.tgt j).1]'(m0B.tgt j).2 = m0B.lo + j.1 := by
+    intro j; simp only [m0B, G0, List.getElem_ofFn]; exact l108Out_cBlue_gap_val0 (dr := idx.dr) j
+  have hm1R_hit : ∀ j : Fin m1R.cnt, m1R.G[(m1R.tgt j).1]'(m1R.tgt j).2 = m1R.lo + j.1 := by
+    intro j; simp only [m1R, G1, List.getElem_ofFn]; exact l108Out_cRed_gap_val1 (dr := idx.dr) j
+  have hm1B_hit : ∀ j : Fin m1B.cnt, m1B.G[(m1B.tgt j).1]'(m1B.tgt j).2 = m1B.lo + j.1 := by
+    intro j; simp only [m1B, G1, List.getElem_ofFn]; exact l108Out_cBlue_gap_val1 (dr := idx.dr) j
+  have hm0R_G : m0R.G.length = idx.dr.pc.nG opL := hG0len
+  have hm0B_G : m0B.G.length = idx.dr.pc.nG opL := hG0len
+  have hm1R_G : m1R.G.length = idx.dr.pc.nG opR := hG1len
+  have hm1B_G : m1B.G.length = idx.dr.pc.nG opR := hG1len
+  have hm0R_c : m0R.cnt = idx.x / 2 := rfl
+  have hm0B_c : m0B.cnt = idx.x / 2 := rfl
+  have hm1R_c : m1R.cnt = idx.x / 2 := rfl
+  have hm1B_c : m1B.cnt = idx.x / 2 := rfl
+  have hm0R_lo : m0R.lo = idx.I.t / 2 - idx.x - idx.dr.pc.shift := rfl
+  have hm0B_lo : m0B.lo = idx.I.t / 2 - idx.dr.pc.shift := rfl
+  have hm1R_lo : m1R.lo = idx.I.t - idx.dr.pc.shift := rfl
+  have hm1B_lo : m1B.lo = idx.I.t - idx.x - idx.dr.pc.shift := rfl
+  have hm0R_w : m0R.lo + m0R.cnt < 2 ^ w := by omega
+  have hm0B_w : m0B.lo + m0B.cnt < 2 ^ w := by omega
+  have hm1R_w : m1R.lo + m1R.cnt < 2 ^ w := by omega
+  have hm1B_w : m1B.lo + m1B.cnt < 2 ^ w := by omega
+  -- Split `f0P` and `f1P` free buffers in half
+  sep_apply (show Assn.free f0P idx.x =
+      Assn.free f0P (idx.x / 2) * Assn.free (f0P + idx.x / 2) (idx.x / 2) by
+    conv_lhs => rw [hxHalf, Assn.free_add'])
+  sep_apply (show Assn.free f1P idx.x =
+      Assn.free f1P (idx.x / 2) * Assn.free (f1P + idx.x / 2) (idx.x / 2) by
+    conv_lhs => rw [hxHalf, Assn.free_add'])
+  -- Read `g0S, g1S, g1E, nG0, nG1, h, half`
+  sep_step; obtain rfl : g0S = partStart I107.parts 5 := by rw [hg0S, hs5]
+  sep_step; obtain rfl : g1S = partStart I107.parts 6 := by rw [hg1S, hs6]
+  sep_step; obtain rfl : g1E = partStart I107.parts 7 := by rw [hg1E, hs7]
+  sep_step; obtain rfl : nG0 = idx.dr.pc.nG opL := by rw [hnG0, hsucc5]; omega
+  sep_step; obtain rfl : nG1 = idx.dr.pc.nG opR := by rw [hnG1, hsucc6]; omega
+  sep_step; subst hh
+  sep_step; subst hhalf
+  -- Opening 0 (`opL`): expose part 5 of `I107.enc`
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 5) (by omega))
+  sep_apply (show Assn.list (in107P + partStart I107.parts 5) (I107.parts.getD 5 []) =
+      Assn.list (in107P + partStart I107.parts 5) G0 by rw [hp5])
+  sep_step from m0R
+  sep_step from m0B
+  sep_apply (show Assn.list (in107P + partStart I107.parts 5) G0 =
+      Assn.list (in107P + partStart I107.parts 5) (I107.parts.getD 5 []) by rw [hp5])
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 5) (by omega)).symm
+  -- Opening 1 (`opR`): expose part 6 of `I107.enc`
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 6) (by omega))
+  sep_apply (show Assn.list (in107P + partStart I107.parts 6) (I107.parts.getD 6 []) =
+      Assn.list (in107P + partStart I107.parts 6) G1 by rw [hp6])
+  sep_step from m1R
+  sep_step from m1B
+  sep_apply (show Assn.list (in107P + partStart I107.parts 6) G1 =
+      Assn.list (in107P + partStart I107.parts 6) (I107.parts.getD 6 []) by rw [hp6])
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 6) (by omega)).symm
+  -- Join `f0P` and `f1P` halves into full `dr.kmap` word arrays
+  sep_apply (show Assn.list f0P (List.ofFn (fun j : Fin m0R.cnt => (m0R.tgt j).1)) *
+      Assn.list (f0P + idx.x / 2) (List.ofFn (fun j : Fin m0B.cnt => (m0B.tgt j).1)) =
+      Assn.list f0P (List.ofFn (fun i : Fin idx.x => (idx.dr.kmap opL i).1)) by
+    rw [l108Out_kmapWords_split (dr := idx.dr) opL, Assn.list_append]
+    conv_rhs => rw [List.length_ofFn])
+  sep_apply (show Assn.list f1P (List.ofFn (fun j : Fin m1R.cnt => (m1R.tgt j).1)) *
+      Assn.list (f1P + idx.x / 2) (List.ofFn (fun j : Fin m1B.cnt => (m1B.tgt j).1)) =
+      Assn.list f1P (List.ofFn (fun i : Fin idx.x => (idx.dr.kmap opR i).1)) by
+    rw [l108Out_kmapWords_split (dr := idx.dr) opR, Assn.list_append]
+    conv_rhs => rw [List.length_ofFn])
+  sep_step
+
+/-! ## Top-level output builder `l108Out` -/
+
+/-- Memory bound for `l108Out`: total free words required at `hp` (excluding caller's `rem`). -/
+def l108OutMem (stLen drLen bcLen : ℕ) : ℕ :=
+  2 * drLen + 4 * stLen + 2 * bcLen + 27
+
+/-- Time bound for `l108Out`: linear in the sum of input encoding lengths. -/
+def l108OutCost (stLen in107Len drLen asgLen bcLen : ℕ) : ℕ :=
+  500 * (stLen + in107Len + drLen + asgLen + bcLen + 6)
+
+/-- Write the two child states (`l108State.rep`) and the 6-part pasting glue (`l108GlueRep`)
+starting at `hp + 6` with a 6-word header `(st1Ptr, st1Len, st2Ptr, st2Len, gluePtr, glueLen)`
+at `hp .. hp + 5`, returning the end of used memory `v`. -/
+wram_def l108Out (kmapP raysWP glueP : ℕ) (stP, in107P, drP, asgP, bcP, t, x, shift, hp) {
+  mS := mem[drP + 1]
+  mE := mem[drP + 2]
+  n := mE - mS
+  sS := mem[stP + 3]
+  sE := mem[stP + 4]
+  sitesL := sE - sS
+  bcLen := mem[bcP + 11]
+  outB := n + 2 * sitesL + 2 * bcLen + 21
+  scr := hp + 6 + outB
+  f0P := scr
+  f1P := scr + x
+  mskP := f1P + x
+  zk := kmapP(in107P, t, x, shift, f0P, f1P)
+  c0S := mem[bcP + 7]
+  c1S := mem[bcP + 8]
+  st1P := hp + 6
+  st1L := raysWP(bcP + c0S, f0P, x, st1P)
+  st2P := st1P + st1L
+  st2L := raysWP(bcP + c1S, f1P, x, st2P)
+  glP := st2P + st2L
+  glL := glueP(stP, drP, asgP, bcP, mskP, glP)
+  mem[hp] := st1P
+  mem[hp + 1] := st1L
+  mem[hp + 2] := st2P
+  mem[hp + 3] := st2L
+  mem[hp + 4] := glP
+  mem[hp + 5] := glL
+  return mskP + n
+}
+
+/-- Logical index for `l108Out`. -/
+structure L108OutIdx (D : ℕ → ℕ) where
+  p : ℕ
+  B : ℕ
+  x : ℕ
+  M : ℕ
+  I : SplitInput p B x M
+  dr : I.Drawn D
+  d : (l108OutPlanarInput dr).Drawing D
+  hZeq : dr.pic.Z = d.Z
+  Z₂ : Finset ℕ
+  Z₂l : List ℕ
+  hZ₂ : Z₂l.toFinset = Z₂
+  hZ₂lt : ∀ z ∈ Z₂l, z < I.S.graph.n
+  side : ℕ → Option (Fin BandKind.planar.openings)
+  bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side
+  rem : ℕ
+
+/-- Specification of `l108Out` in `splitEntrySpec`'s exact output layout:
+6-word header at `hp .. hp + 5`, contiguous `st1Enc`, `st2Enc`, `glueEnc` at `hp + 6`,
+scratch folded into `Assn.block (gluePtr + glueEnc.length) (v - (gluePtr + glueEnc.length))`,
+and remaining free memory `Assn.free v idx.rem`. -/
+noncomputable def l108OutSpec (w : ℕ) (D : ℕ → ℕ) : Spec (L108OutIdx D) where
+  pre := fun idx args => ⨆ (stP : ℕ) (in107P : ℕ) (drP : ℕ) (asgP : ℕ) (bcP : ℕ) (hp : ℕ),
+    let stEnc := encodeBankedCylinder idx.I.cyl
+    let I107 := l108OutPlanarInput idx.dr
+    let asgEnc := encParts [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]
+    let memNeed := l108OutMem stEnc.length idx.d.words.length idx.bc.childrenWords.length
+    ⌜args = [stP, in107P, drP, asgP, bcP, idx.I.t, idx.x, idx.dr.pc.shift, hp] ∧ 1 < 2 ^ w ∧
+      stP + stEnc.length < 2 ^ w ∧
+      in107P + I107.enc.length < 2 ^ w ∧
+      drP + idx.d.words.length < 2 ^ w ∧
+      asgP + asgEnc.length < 2 ^ w ∧
+      bcP + idx.bc.childrenWords.length < 2 ^ w ∧
+      hp + memNeed + idx.rem < 2 ^ w⌝ *
+    Assn.list stP stEnc *
+    Assn.list in107P I107.enc *
+    Assn.list drP idx.d.words *
+    Assn.list asgP asgEnc *
+    Assn.list bcP idx.bc.childrenWords *
+    Assn.free hp (memNeed + idx.rem)
+  post := fun idx args v =>
+    ⨆ (stP : ℕ) (in107P : ℕ) (drP : ℕ) (asgP : ℕ) (bcP : ℕ) (hp : ℕ)
+      (st1Enc : List ℕ) (st2Enc : List ℕ) (glueEnc : List ℕ),
+    let stEnc := encodeBankedCylinder idx.I.cyl
+    let I107 := l108OutPlanarInput idx.dr
+    let asgEnc := encParts [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]
+    let memNeed := l108OutMem stEnc.length idx.d.words.length idx.bc.childrenWords.length
+    let st1Ptr := hp + 6
+    let st2Ptr := st1Ptr + st1Enc.length
+    let gluePtr := st2Ptr + st2Enc.length
+    ⌜args = [stP, in107P, drP, asgP, bcP, idx.I.t, idx.x, idx.dr.pc.shift, hp] ∧
+      gluePtr + glueEnc.length ≤ v ∧
+      v ≤ hp + memNeed ∧
+      l108State.rep idx.p idx.B idx.x (idx.bc.S' (toOp 0)) (idx.dr.childCyl idx.bc (toOp 0)) st1Enc ∧
+      l108State.rep idx.p idx.B idx.x (idx.bc.S' (toOp 1)) (idx.dr.childCyl idx.bc (toOp 1)) st2Enc ∧
+      l108GlueRep idx.I.S (idx.bc.S' (toOp 0)) (idx.bc.S' (toOp 1)) (idx.dr.pic.Z ∪ idx.Z₂)
+        (idx.bc.emb (toOp 0)) (idx.bc.emb (toOp 1))
+        (idx.bc.twoHoleDisk (idx.dr.hole_ports idx.bc)) glueEnc⌝ *
+    Assn.list stP stEnc *
+    Assn.list in107P I107.enc *
+    Assn.list drP idx.d.words *
+    Assn.list asgP asgEnc *
+    Assn.list bcP idx.bc.childrenWords *
+    (hp ↦ st1Ptr) * (hp + 1 ↦ st1Enc.length) *
+    (hp + 2 ↦ st2Ptr) * (hp + 3 ↦ st2Enc.length) *
+    (hp + 4 ↦ gluePtr) * (hp + 5 ↦ glueEnc.length) *
+    Assn.list st1Ptr st1Enc *
+    Assn.list st2Ptr st2Enc *
+    Assn.list gluePtr glueEnc *
+    Assn.block (gluePtr + glueEnc.length) (v - (gluePtr + glueEnc.length)) *
+    Assn.free v idx.rem
+
+/-- Split `Assn.free hp (memNeed + rem)` into the 6 header cells, 3 output buffers, padding,
+3 scratch buffers (`f0, f1, msk`), caller `rem`, and unused tail `slack`. -/
+private theorem l108Out_free_split (hp l1 l2 l3 pad x n rem slack : ℕ) :
+    Assn.free hp (6 + (l1 + l2 + l3 + pad) + x + x + n + rem + slack) =
+      (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) * (hp + 4 ↦ 0) * (hp + 5 ↦ 0) *
+      Assn.free (hp + 6) l1 *
+      Assn.free (hp + 6 + l1) l2 *
+      Assn.free (hp + 6 + l1 + l2) l3 *
+      Assn.free (hp + 6 + l1 + l2 + l3) pad *
+      Assn.free (hp + 6 + (l1 + l2 + l3 + pad)) x *
+      Assn.free (hp + 6 + (l1 + l2 + l3 + pad) + x) x *
+      Assn.free (hp + 6 + (l1 + l2 + l3 + pad) + x + x) n *
+      Assn.free (hp + 6 + (l1 + l2 + l3 + pad) + x + x + n) rem *
+      Assn.free (hp + 6 + (l1 + l2 + l3 + pad) + x + x + n + rem) slack := by
+  have e1 : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free]
+  rw [show 6 + (l1 + l2 + l3 + pad) + x + x + n + rem + slack =
+      1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n + rem + slack by omega]
+  simp only [Assn.free_add', e1]
+  simp only [show hp + (1 + 1) = hp + 2 by omega,
+    show hp + (1 + 1 + 1) = hp + 3 by omega,
+    show hp + (1 + 1 + 1 + 1) = hp + 4 by omega,
+    show hp + (1 + 1 + 1 + 1 + 1) = hp + 5 by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1) = hp + 6 by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1) = hp + 6 + l1 by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2) = hp + 6 + l1 + l2 by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3) = hp + 6 + l1 + l2 + l3 by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad) = hp + 6 + (l1 + l2 + l3 + pad) by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x) =
+      hp + 6 + (l1 + l2 + l3 + pad) + x by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x) =
+      hp + 6 + (l1 + l2 + l3 + pad) + x + x by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n) =
+      hp + 6 + (l1 + l2 + l3 + pad) + x + x + n by omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n + rem) =
+      hp + 6 + (l1 + l2 + l3 + pad) + x + x + n + rem by omega]
+
+/-- Fold padding and the 3 scratch arrays (`f0`, `f1`, `msk`) into a single `Assn.block`. -/
+private theorem l108Out_fold_scratch {a pad x n : ℕ} {f0 f1 msk : List ℕ}
+    (hf0 : f0.length = x) (hf1 : f1.length = x) (hmsk : msk.length = n) :
+    Assn.free a pad * Assn.list (a + pad) f0 * Assn.list (a + pad + x) f1 *
+        Assn.list (a + pad + x + x) msk ≤
+      Assn.block a (pad + x + x + n) := by
+  calc Assn.free a pad * Assn.list (a + pad) f0 * Assn.list (a + pad + x) f1 *
+        Assn.list (a + pad + x + x) msk
+      ≤ Assn.block a pad * Assn.block (a + pad) x * Assn.block (a + pad + x) x *
+          Assn.block (a + pad + x + x) n := by
+        apply Assn.mul_le_mul_of_le
+        · apply Assn.mul_le_mul_of_le
+          · apply Assn.mul_le_mul_of_le (Assn.free_le_block _ _) (Assn.list_le_block hf0)
+          · exact Assn.list_le_block hf1
+        · exact Assn.list_le_block hmsk
+    _ = Assn.block a (pad + x + x + n) := by
+        rw [Assn.block_add, Assn.block_add, Assn.block_add]
+        simp only [Nat.add_assoc]
+
+attribute [local irreducible] cylParts BandChildren.childrenParts
+  Lemma107PlanarInput.parts BandSphereData.parts l108GlueRend l108OutZl l108OutMask
+  sideWords l108OutVl l108OutEl SplitInput.Drawn.childCyl SplitInput.Drawn.kmap
+  BandChildren.twoHoleDisk in
+set_option maxHeartbeats 2000000 in
+/-- `l108Out` meets `l108OutSpec` in time `l108OutCost stLen in107Len drLen asgLen bcLen`. -/
+theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP glueP : ℕ}
+    (hproc : p.procs[f]? = some (l108Out kmapP raysWP glueP))
+    (hkmap : Meets w p kmapP ((l108OutKmapSpec w D).withCost fun idx _ =>
+      130 * (idx.dr.pc.nG opL + idx.dr.pc.nG opR) + 220))
+    (hraysW : Meets w p raysWP ((l108CylRaysWSpec w).withCost fun I _ =>
+      l108CylRaysWCost I.outEnc.length))
+    (hglue : Meets w p glueP ((l108OutGlueSpec w).withCost fun I _ => l108OutGlueCost I)) :
+    Meets w p f ((l108OutSpec w D).withCost fun idx _ =>
+      l108OutCost (encodeBankedCylinder idx.I.cyl).length
+        (l108OutPlanarInput idx.dr).enc.length
+        idx.d.words.length
+        (encParts [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]).length
+        idx.bc.childrenWords.length) := by
+  sep_enter idx with hw hstP hin107P hdrP hasgP hbcP hhp
+  -- Shorthands for the parent/input encodings and sub-indices
+  let stParts := cylParts idx.I.cyl.T idx.I.cyl.hR idx.I.cyl.arcChoice idx.I.cyl.hN
+    idx.I.cyl.allRadials
+  let stEnc := encodeBankedCylinder idx.I.cyl
+  let I107 := l108OutPlanarInput idx.dr
+  let asgParts : List (List ℕ) := [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]
+  let asgEnc := encParts asgParts
+  let bcParts := idx.bc.childrenParts
+  let n := idx.I.S.graph.n
+  let sitesL := idx.I.S.sites.length
+  let bcLen := idx.bc.childrenWords.length
+  let outB := n + 2 * sitesL + 2 * bcLen + 21
+  let kmapIdx : L108OutKmapIdx D := ⟨idx.p, idx.B, idx.x, idx.M, idx.I, idx.dr⟩
+  let r0Idx : L108CylRaysIdx :=
+    ⟨idx.bc.S' opL, idx.bc.R' opL, idx.bc.T' opL, idx.bc.hR' opL, idx.bc.arcChoice' opL,
+      idx.x, idx.bc.C' opL, idx.bc.hN' opL, idx.dr.pc.nG opL, idx.bc.P' opL,
+      idx.x, idx.dr.kmap opL⟩
+  let r1Idx : L108CylRaysIdx :=
+    ⟨idx.bc.S' opR, idx.bc.R' opR, idx.bc.T' opR, idx.bc.hR' opR, idx.bc.arcChoice' opR,
+      idx.x, idx.bc.C' opR, idx.bc.hN' opR, idx.dr.pc.nG opR, idx.bc.P' opR,
+      idx.x, idx.dr.kmap opR⟩
+  let vl₁ := l108OutVl idx.bc opL
+  let el₁ := l108OutEl idx.bc opL
+  let vl₂ := l108OutVl idx.bc opR
+  let el₂ := l108OutEl idx.bc opR
+  let zlIdx : L108OutZlIdx := ⟨idx.d.parts, asgParts, n, idx.dr.pic.Z, idx.Z₂l⟩
+  let grIdx : L108OutGlueRendIdx :=
+    ⟨idx.I.S.sites, idx.bc.B, (idx.bc.holes opL).1, (idx.bc.holes opR).1,
+      (idx.bc.holes opL).2, (idx.bc.holes opR).2, vl₁, el₁, vl₂, el₂, bcParts⟩
+  let glIdx : L108OutGlueIdx := ⟨stParts, zlIdx, grIdx⟩
+  let st1Enc := encodeBankedCylinder (idx.dr.childCyl idx.bc (toOp 0))
+  let st2Enc := encodeBankedCylinder (idx.dr.childCyl idx.bc (toOp 1))
+  let glueEnc := glIdx.glueWords
+  -- Equality between `r0Idx.outEnc`, `r1Idx.outEnc` and `st1Enc`, `st2Enc`
+  have hst1Eq : r0Idx.outEnc = st1Enc := (l108Out_childCyl_encode (dr := idx.dr) idx.bc opL).symm
+  have hst2Eq : r1Idx.outEnc = st2Enc := (l108Out_childCyl_encode (dr := idx.dr) idx.bc opR).symm
+  have hOut1Len : r0Idx.outEnc.length = st1Enc.length := congrArg List.length hst1Eq
+  have hOut2Len : r1Idx.outEnc.length = st2Enc.length := congrArg List.length hst2Eq
+  have hr0k' : r0Idx.k' = idx.x := rfl
+  have hr1k' : r1Idx.k' = idx.x := rfl
+  have hkmapT : kmapIdx.I.t = idx.I.t := rfl
+  have hkmapX : kmapIdx.x = idx.x := rfl
+  have hkmapSh : kmapIdx.dr.pc.shift = idx.dr.pc.shift := rfl
+  have hkmapIn : (l108OutPlanarInput kmapIdx.dr).enc.length = I107.enc.length := rfl
+  have hst1Le : st1Enc.length ≤ r0Idx.inEnc.length :=
+    l108Out_childCyl_length_le (dr := idx.dr) idx.bc opL
+  have hst2Le : st2Enc.length ≤ r1Idx.inEnc.length :=
+    l108Out_childCyl_length_le (dr := idx.dr) idx.bc opR
+  -- Equality between `grIdx.outWords` and `(l108GlueRend ...).words`
+  have hgrWords : grIdx.outWords =
+      (l108GlueRend (idx.bc.twoHoleDisk (idx.dr.hole_ports idx.bc)) vl₁ el₁ vl₂ el₂).words := by
+    dsimp only [grIdx, L108OutGlueRendIdx.outWords]
+    rw [l108Out_glueRend_words_eq idx.bc (idx.dr.hole_ports idx.bc) vl₁ el₁ vl₂ el₂]
+    rfl
+  -- Part-structure facts on `stEnc`, `d.words`, `asgEnc`, `I107.enc`, `bc.childrenWords`
+  have hstEq : stEnc = encParts stParts := rfl
+  have hstPartsLen : stParts.length = 9 + 3 * idx.I.t + 2 * idx.I.t + idx.I.cyl.R.cells.length :=
+    cylParts_length _ _ _ _ _
+  have hstLen : stEnc.length = stParts.length + 2 + stParts.flatten.length := by
+    rw [hstEq, encParts_length, List.length_flatten]
+  have hstSites : stParts.getD 2 [] = idx.I.S.sites := cylParts_getD_sites _ _ _ _ _
+  have hd0 : idx.d.parts.getD 0 [] = setMask n (idx.dr.pic.Z : Set ℕ) ∧ 1 ≤ idx.d.parts.length := by
+    have ⟨h1, h2⟩ := l108Out_dParts_getD_0 idx.d
+    rw [← idx.hZeq] at h1
+    exact ⟨h1, h2⟩
+  have hdWordsEq : idx.d.words = encParts idx.d.parts := rfl
+  have hdLen : idx.d.words.length = idx.d.parts.length + 2 + idx.d.parts.flatten.length := by
+    rw [hdWordsEq, encParts_length, List.length_flatten]
+  have hasg0 : asgParts.getD 0 [] = idx.Z₂l := rfl
+  have hasgLen : asgEnc.length = 4 + asgParts.flatten.length := by
+    change (encParts asgParts).length = _
+    rw [encParts_length, List.length_flatten]; rfl
+  have hbcEq : idx.bc.childrenWords = encParts bcParts := rfl
+  have hbc10 : bcParts.length = 10 := l108Out_childrenParts_length idx.bc
+  have hbcLenDef : bcLen = 12 + bcParts.flatten.length := by
+    change (encParts bcParts).length = _
+    rw [encParts_length, hbc10, List.length_flatten]
+  have hbcLen1 : idx.bc.childrenWords.length = 12 + bcParts.flatten.length := hbcLenDef
+  have hbcLen2 : (encParts bcParts).length = 12 + bcParts.flatten.length := hbcLenDef
+  have hstLen1 : (encodeBankedCylinder idx.I.cyl).length = stEnc.length := rfl
+  have hstLen2 : (encParts stParts).length = stEnc.length := rfl
+  have hdLen2 : (encParts idx.d.parts).length = idx.d.words.length := rfl
+  have hasgLen2 : (encParts [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]).length = asgEnc.length := rfl
+  have hin107Len2 : (l108OutPlanarInput idx.dr).enc.length = I107.enc.length := rfl
+  have hbcLenEq : idx.bc.childrenWords.length = bcLen := rfl
+  have hmemDef : l108OutMem (encodeBankedCylinder idx.I.cyl).length idx.d.words.length
+      idx.bc.childrenWords.length = l108OutMem stEnc.length idx.d.words.length bcLen := rfl
+  have hbc0 : bcParts.getD 0 [] = idx.bc.B.encode := by
+    change idx.bc.childrenParts.getD 0 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc1 : bcParts.getD 1 [] = [(idx.bc.holes opL).1, (idx.bc.holes opR).1] := by
+    change idx.bc.childrenParts.getD 1 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc2 : bcParts.getD 2 [] = vl₁ := by
+    change idx.bc.childrenParts.getD 2 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc3 : bcParts.getD 3 [] = vl₂ := by
+    change idx.bc.childrenParts.getD 3 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc4 : bcParts.getD 4 [] = el₁ := by
+    change idx.bc.childrenParts.getD 4 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc5 : bcParts.getD 5 [] = el₂ := by
+    change idx.bc.childrenParts.getD 5 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc6 : bcParts.getD 6 [] = r0Idx.inEnc := by
+    change idx.bc.childrenParts.getD 6 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  have hbc7 : bcParts.getD 7 [] = r1Idx.inEnc := by
+    change idx.bc.childrenParts.getD 7 [] = _; rw [l108Out_childrenParts_eq]; rfl
+  -- Header word reads in `d.words`, `stEnc`, `bc.childrenWords`
+  have h_mS : idx.d.words[1]'(by omega) = partStart idx.d.parts 0 := by
+    change (encParts idx.d.parts)[1]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start idx.d.parts (by omega)
+  have h_mE : idx.d.words[2]'(by omega) = partStart idx.d.parts 1 := by
+    change (encParts idx.d.parts)[2]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start idx.d.parts (by omega)
+  have hdSucc : partStart idx.d.parts 1 = partStart idx.d.parts 0 + n := by
+    rw [partStart_succ idx.d.parts (by omega), hd0.1]; simp [setMask]
+  have hnLeDr : n ≤ idx.d.words.length := by
+    have h1 := partStart_mono idx.d.parts (show 1 ≤ idx.d.parts.length by omega)
+    have h2 := partStart_length idx.d.parts
+    change partStart idx.d.parts idx.d.parts.length = idx.d.words.length at h2
+    omega
+  have h_sS : stEnc[3]'(by omega) = partStart stParts 2 := by
+    change (encParts stParts)[3]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start stParts (by omega)
+  have h_sE : stEnc[4]'(by omega) = partStart stParts 3 := by
+    change (encParts stParts)[4]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start stParts (by omega)
+  have hstSucc : partStart stParts 3 = partStart stParts 2 + sitesL := by
+    rw [partStart_succ stParts (by omega), hstSites]
+  have hsitesLeSt : sitesL ≤ stEnc.length := by
+    have h1 := partStart_mono stParts (show 3 ≤ stParts.length by omega)
+    have h2 := partStart_length stParts
+    change partStart stParts stParts.length = stEnc.length at h2
+    omega
+  have htLeSt : idx.I.t ≤ stEnc.length := by omega
+  have hxLeT : idx.x ≤ idx.I.t := by have := idx.I.t_ge; omega
+  have h_bcLen : idx.bc.childrenWords[11]'(by omega) = bcLen := by
+    change (encParts bcParts)[11]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0, encParts_getD_start bcParts (by omega),
+      ← hbc10, partStart_length bcParts]
+    rfl
+  have h_c0S : idx.bc.childrenWords[7]'(by omega) = partStart bcParts 6 := by
+    change (encParts bcParts)[7]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start bcParts (by omega)
+  have h_c1S : idx.bc.childrenWords[8]'(by omega) = partStart bcParts 7 := by
+    change (encParts bcParts)[8]'(by omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start bcParts (by omega)
+  have hbcS6 : partStart bcParts 7 = partStart bcParts 6 + r0Idx.inEnc.length := by
+    rw [partStart_succ bcParts (by omega), hbc6]
+  have hbcS7 : partStart bcParts 8 = partStart bcParts 7 + r1Idx.inEnc.length := by
+    rw [partStart_succ bcParts (by omega), hbc7]
+  have hbcEnd8 : partStart bcParts 8 ≤ bcLen := by
+    change partStart bcParts 8 ≤ (encParts bcParts).length
+    exact le_trans (partStart_mono bcParts (by omega)) (partStart_length bcParts).le
+  -- Size bounds for `glueEnc`, `outB`, `memNeed`, and costs
+  have hZlLe : (l108OutZl n idx.dr.pic.Z idx.Z₂l).length ≤ n :=
+    l108OutZl_length_le n idx.dr.pic.Z idx.Z₂l
+  have hTotLe : st1Enc.length + st2Enc.length + glueEnc.length ≤ outB := by
+    have h := l108Out_total_length_le idx.bc (idx.dr.hole_ports idx.bc)
+      (l108OutZl n idx.dr.pic.Z idx.Z₂l) hZlLe hst1Le hst2Le
+    dsimp only [] at h
+    have hglEq : glueEnc = encParts [l108OutZl n idx.dr.pic.Z idx.Z₂l,
+        (l108GlueRend (idx.bc.twoHoleDisk (idx.dr.hole_ports idx.bc)) vl₁ el₁ vl₂ el₂).words,
+        vl₁, el₁, vl₂, el₂] := by
+      dsimp only [glueEnc, glIdx, L108OutGlueIdx.glueWords, zlIdx]
+      rw [hgrWords]
+    rw [hglEq]
+    exact h
+  have hUsedLeMem : 6 + outB + idx.x + idx.x + n ≤
+      l108OutMem stEnc.length idx.d.words.length bcLen := by
+    dsimp only [l108OutMem, outB]
+    omega
+  have hZ₂LeAsg : idx.Z₂l.length ≤ asgEnc.length := by
+    have : asgParts.flatten.length = idx.Z₂l.length + (sideWords idx.I.S.graph.n idx.side).length := by
+      simp [asgParts]
+    omega
+  have hnGLeIn107 : idx.dr.pc.nG opL + idx.dr.pc.nG opR ≤ I107.enc.length := by
+    have hl7 := l108Out_i107Parts_length I107
+    have h5 : partStart I107.parts 6 = partStart I107.parts 5 + idx.dr.pc.nG opL := by
+      rw [partStart_succ I107.parts (by omega), l108Out_i107Parts_eq]; simp; rfl
+    have h6 : partStart I107.parts 7 = partStart I107.parts 6 + idx.dr.pc.nG opR := by
+      rw [partStart_succ I107.parts (by omega), l108Out_i107Parts_eq]; simp; rfl
+    have h7 : partStart I107.parts 7 = I107.enc.length := by
+      change partStart I107.parts 7 = (encParts I107.parts).length
+      rw [← hl7]; exact partStart_length I107.parts
+    omega
+  have hBcSum : idx.bc.B.encode.length + vl₁.length + vl₂.length + el₁.length + el₂.length +
+      r0Idx.inEnc.length + r1Idx.inEnc.length ≤ bcLen :=
+    l108Out_childrenParts_sum_le idx.bc
+  -- Split `Assn.free hp (memNeed + idx.rem)`
+  let pad := outB - (st1Enc.length + st2Enc.length + glueEnc.length)
+  let slack := l108OutMem stEnc.length idx.d.words.length bcLen - (6 + outB + idx.x + idx.x + n)
+  have hOutBDecomp : st1Enc.length + st2Enc.length + glueEnc.length + pad = outB := by omega
+  have hMemDecomp : l108OutMem stEnc.length idx.d.words.length bcLen + idx.rem =
+      6 + (st1Enc.length + st2Enc.length + glueEnc.length + pad) +
+        idx.x + idx.x + n + idx.rem + slack := by omega
+  sep_apply (show Assn.free hp (l108OutMem stEnc.length idx.d.words.length bcLen + idx.rem) =
+      Assn.free hp (6 + (st1Enc.length + st2Enc.length + glueEnc.length + pad) +
+        idx.x + idx.x + n + idx.rem + slack) by rw [hMemDecomp])
+  sep_apply (l108Out_free_split hp st1Enc.length st2Enc.length glueEnc.length pad idx.x n
+    idx.rem slack)
+  rw [hOutBDecomp]
+  -- Read `n`, `sitesL`, `bcLen`, compute `outB`, `scr`, `f0P`, `f1P`, `mskP`
+  sep_step; obtain rfl : mS = partStart idx.d.parts 0 := by rw [hmS, h_mS]
+  sep_step; obtain rfl : mE = partStart idx.d.parts 1 := by rw [hmE, h_mE]
+  sep_step; obtain rfl : n_1 = n := by rw [hn_1, hdSucc]; omega
+  sep_step; obtain rfl : sS = partStart stParts 2 := by rw [hsS, h_sS]
+  sep_step; obtain rfl : sE = partStart stParts 3 := by rw [hsE, h_sE]
+  sep_step; obtain rfl : sitesL_1 = sitesL := by rw [hsitesL_1, hstSucc]; omega
+  sep_step; obtain rfl : bcLen_1 = bcLen := by rw [hbcLen_1, h_bcLen]
+  sep_step; obtain rfl : outB_1 = outB := by rw [houtB_1]
+  sep_step; subst hscr
+  sep_step; subst hf0P
+  sep_step; subst hf1P
+  sep_step; subst hmskP
+  -- Build `f0` and `f1` via `l108OutKmap`
+  sep_step from kmapIdx
+  -- Read `c0S` and `c1S`
+  sep_step; obtain rfl : c0S = partStart bcParts 6 := by rw [hc0S, h_c0S]
+  sep_step; obtain rfl : c1S = partStart bcParts 7 := by rw [hc1S, h_c1S]
+  -- Write child state 0 at `hp + 6` via `l108CylRaysW`
+  sep_step
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 6) (by omega))
+  sep_apply (show Assn.list (bcP + partStart bcParts 6) (bcParts.getD 6 []) =
+      Assn.list (bcP + partStart bcParts 6) r0Idx.inEnc by rw [hbc6])
+  sep_apply (show Assn.free (hp + 6) st1Enc.length = Assn.free (hp + 6) r0Idx.outEnc.length by
+    rw [hst1Eq])
+  sep_step from r0Idx
+  sep_apply (show Assn.list (hp + 6) r0Idx.outEnc = Assn.list (hp + 6) st1Enc by rw [hst1Eq])
+  sep_apply (show Assn.list (bcP + partStart bcParts 6) r0Idx.inEnc =
+      Assn.list (bcP + partStart bcParts 6) (bcParts.getD 6 []) by rw [hbc6])
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 6) (by omega)).symm
+  obtain rfl : st1L = st1Enc.length := by rw [hst1L, hst1Eq]
+  -- Write child state 1 at `hp + 6 + st1Enc.length` via `l108CylRaysW`
+  sep_step; subst hst2P
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 7) (by omega))
+  sep_apply (show Assn.list (bcP + partStart bcParts 7) (bcParts.getD 7 []) =
+      Assn.list (bcP + partStart bcParts 7) r1Idx.inEnc by rw [hbc7])
+  sep_apply (show Assn.free (hp + 6 + st1Enc.length) st2Enc.length =
+      Assn.free (hp + 6 + st1Enc.length) r1Idx.outEnc.length by rw [hst2Eq])
+  sep_step from r1Idx
+  sep_apply (show Assn.list (hp + 6 + st1Enc.length) r1Idx.outEnc =
+      Assn.list (hp + 6 + st1Enc.length) st2Enc by rw [hst2Eq])
+  sep_apply (show Assn.list (bcP + partStart bcParts 7) r1Idx.inEnc =
+      Assn.list (bcP + partStart bcParts 7) (bcParts.getD 7 []) by rw [hbc7])
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 7) (by omega)).symm
+  obtain rfl : st2L = st2Enc.length := by rw [hst2L, hst2Eq]
+  -- Write 6-part glue at `hp + 6 + st1Enc.length + st2Enc.length` via `l108OutGlue`
+  sep_step; subst hglP
+  have hgl_st3 : 3 ≤ glIdx.stParts.length := by change 3 ≤ stParts.length; omega
+  have hgl_st2 : glIdx.stParts.getD 2 [] = glIdx.gr.sites := hstSites
+  have hgl_dr1 : 1 ≤ glIdx.zl.drParts.length := hd0.2
+  have hgl_dr0 : glIdx.zl.drParts.getD 0 [] = setMask glIdx.zl.n (glIdx.zl.Z₁ : Set ℕ) := hd0.1
+  have hgl_a1 : 1 ≤ glIdx.zl.asgParts.length := by simp [glIdx, zlIdx, asgParts]
+  have hgl_a0 : glIdx.zl.asgParts.getD 0 [] = glIdx.zl.Z₂l := hasg0
+  have hgl_zlt : ∀ z ∈ glIdx.zl.Z₂l, z < glIdx.zl.n := idx.hZ₂lt
+  have hgl_bc10 : glIdx.gr.bcParts.length = 10 := hbc10
+  have hgl_bc0 : glIdx.gr.bcParts.getD 0 [] = glIdx.gr.R.encode := hbc0
+  have hgl_bc1 : glIdx.gr.bcParts.getD 1 [] = [glIdx.gr.h0, glIdx.gr.h1] := hbc1
+  have hgl_bc2 : glIdx.gr.bcParts.getD 2 [] = glIdx.gr.vl₁ := hbc2
+  have hgl_bc3 : glIdx.gr.bcParts.getD 3 [] = glIdx.gr.vl₂ := hbc3
+  have hgl_bc4 : glIdx.gr.bcParts.getD 4 [] = glIdx.gr.el₁ := hbc4
+  have hgl_bc5 : glIdx.gr.bcParts.getD 5 [] = glIdx.gr.el₂ := hbc5
+  have hgl_stL : (encParts glIdx.stParts).length = stEnc.length := rfl
+  have hgl_drL : (encParts glIdx.zl.drParts).length = idx.d.words.length := rfl
+  have hgl_aL : (encParts glIdx.zl.asgParts).length = asgEnc.length := rfl
+  have hgl_bcL : (encParts glIdx.gr.bcParts).length = bcLen := rfl
+  have hgl_n : glIdx.zl.n = n := rfl
+  have hgl_wL : glIdx.glueWords.length = glueEnc.length := rfl
+  sep_step from glIdx
+  obtain rfl : glL = glueEnc.length := hglL
+  -- Store 6-word header at `hp .. hp + 5`
+  sep_step
+  sep_step
+  sep_step
+  sep_step
+  sep_step
+  sep_step
+  -- Prove `l108State.rep` and `l108GlueRep` witnesses for the postcondition
+  have hRep0 : l108State.rep idx.p idx.B idx.x (idx.bc.S' (toOp 0))
+      (idx.dr.childCyl idx.bc (toOp 0)) st1Enc := rfl
+  have hRep1 : l108State.rep idx.p idx.B idx.x (idx.bc.S' (toOp 1))
+      (idx.dr.childCyl idx.bc (toOp 1)) st2Enc := rfl
+  have hGlueRep : l108GlueRep idx.I.S (idx.bc.S' (toOp 0)) (idx.bc.S' (toOp 1))
+      (idx.dr.pic.Z ∪ idx.Z₂) (idx.bc.emb (toOp 0)) (idx.bc.emb (toOp 1))
+      (idx.bc.twoHoleDisk (idx.dr.hole_ports idx.bc)) glueEnc := by
+    refine ⟨idx.I.hS, l108OutZl n idx.dr.pic.Z idx.Z₂l, vl₁, el₁, vl₂, el₂,
+      l108OutZl_nodup n idx.dr.pic.Z idx.Z₂l, ?_, l108Out_isListedBy idx.bc opL,
+      l108Out_isListedBy idx.bc opR, ?_⟩
+    · rw [l108OutZl_toFinset (fun z hz => (idx.dr.pic.Z_nonsociety z hz).1) idx.hZ₂lt, idx.hZ₂]
+    · dsimp only [glueEnc, glIdx, L108OutGlueIdx.glueWords, zlIdx]
+      rw [hgrWords]
+      rfl
+  -- Fold padding + scratch arrays into `Assn.block`
+  have hf0Len : r0Idx.fWords.length = idx.x := List.length_ofFn
+  have hf1Len : r1Idx.fWords.length = idx.x := List.length_ofFn
+  have hmskLen : (l108OutMask glIdx.zl.n glIdx.zl.Z₁ glIdx.zl.Z₂l).length = n :=
+    l108OutMask_length n idx.dr.pic.Z idx.Z₂l
+  have hFold := l108Out_fold_scratch (a := hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length)
+    (pad := pad) (x := idx.x) (n := n) hf0Len hf1Len hmskLen
+  have hPadAdd1 : hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length + pad = hp + 6 + outB := by
+    omega
+  have hPadTotal : pad + idx.x + idx.x + n =
+      (hp + 6 + outB + idx.x + idx.x + n) -
+        (hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length) := by omega
+  rw [hPadAdd1, hPadTotal] at hFold
+  sep_apply hFold
+  -- Return `mskP + n`
+  have hkmapN0 : kmapIdx.dr.pc.nG opL = idx.dr.pc.nG opL := rfl
+  have hkmapN1 : kmapIdx.dr.pc.nG opR = idx.dr.pc.nG opR := rfl
+  have hCostDef :
+      l108OutCost (encodeBankedCylinder idx.I.cyl).length (l108OutPlanarInput idx.dr).enc.length
+          idx.d.words.length (encParts [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]).length
+          idx.bc.childrenWords.length =
+      l108OutCost stEnc.length I107.enc.length idx.d.words.length asgEnc.length bcLen := rfl
+  have hCostOk :
+      200 + (130 * (kmapIdx.dr.pc.nG opL + kmapIdx.dr.pc.nG opR) + 220) +
+        l108CylRaysWCost r0Idx.outEnc.length +
+        l108CylRaysWCost r1Idx.outEnc.length +
+        l108OutGlueCost glIdx ≤
+      l108OutCost (encodeBankedCylinder idx.I.cyl).length (l108OutPlanarInput idx.dr).enc.length
+        idx.d.words.length (encParts [idx.Z₂l, sideWords idx.I.S.graph.n idx.side]).length
+        idx.bc.childrenWords.length := by
+    rw [hCostDef, hkmapN0, hkmapN1]
+    dsimp only [l108OutCost, l108CylRaysWCost, l108OutGlueCost, l108OutGlueRendCost, glIdx, zlIdx, grIdx]
+    clear * - hnLeDr hsitesLeSt hZ₂LeAsg hnGLeIn107 hBcSum hst1Le hst2Le hOut1Len hOut2Len
+    omega
+  sep_step
+
+/-! ## Self-contained Word-RAM module `l108OutMod` -/
+
+/-- Self-contained Word-RAM module for the output step (`l108Out`), with its radial path and glue
+helpers under `"l108o:*"` names. -/
+def l108OutMod : Module String :=
+  ⟨[("l108o:entry", fun i => l108Out (i "l108o:kmap") (i "l108o:raysW") (i "l108o:glue")),
+    ("l108o:kmap", fun i => l108OutKmap (i "l108o:match")),
+    ("l108o:match", fun _ => l108OutMatchRange),
+    ("l108o:raysW", fun i => l108CylRaysW (i "l108o:copy") (i "l108o:raysShift") (i "l108o:raysCopy")),
+    ("l108o:raysShift", fun _ => l108CylRaysShift),
+    ("l108o:raysCopy", fun i => l108CylRaysCopy (i "l108o:copy")),
+    ("l108o:glue", fun i => l108OutGlue (i "l108o:copy") (i "l108o:buildZl") (i "l108o:glueRend")),
+    ("l108o:buildZl", fun i => l108OutBuildZl (i "l108o:copy") (i "l108o:mark") (i "l108o:collect")),
+    ("l108o:mark", fun _ => l108OutMarkList),
+    ("l108o:collect", fun _ => l108OutCollectMask),
+    ("l108o:glueRend", fun i => l108OutGlueRend (i "l108o:copy") (i "l108o:findHole")
+      (i "l108o:outerCell") (i "l108o:holeCell") (i "l108o:copyOrd")),
+    ("l108o:findHole", fun _ => l108OutFindHole),
+    ("l108o:outerCell", fun i => l108OutWriteOuterCell (i "l108o:copy")),
+    ("l108o:holeCell", fun i => l108OutWriteHoleCell (i "l108o:copy")),
+    ("l108o:copyOrd", fun i => l108OutCopyOrdCells (i "l108o:copy")),
+    ("l108o:copy", fun _ => copySlice)]⟩
+
+theorem l108OutMod_noRand : l108OutMod.NoRand := by
+  unfold l108OutMod; wram_no_rand
+
+theorem l108OutMod_names_nodup : l108OutMod.names.Nodup :=
+  nodup_of_check (by decide)
+
+/-- When `l108OutMod` is placed in `p`, `"l108o:entry"` meets `l108OutSpec` in time `l108OutCost`.
+-/
+theorem l108OutMod_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {idx : String → ℕ}
+    (hpl : l108OutMod.Placed p idx) :
+    Meets w p (idx "l108o:entry")
+      ((l108OutSpec w D).withCost fun I _ =>
+        l108OutCost (encodeBankedCylinder I.I.cyl).length
+          (l108OutPlanarInput I.dr).enc.length
+          I.d.words.length
+          (encParts [I.Z₂l, sideWords I.I.S.graph.n I.side]).length
+          I.bc.childrenWords.length) := by
+  have hcopy := copySlice_meets (w := w)
+    (hpl.get (n := "l108o:copy") (b := fun _ => copySlice) (by simp [l108OutMod]))
+  have hmatch := l108OutMatchRange_meets (w := w)
+    (hpl.get (n := "l108o:match") (b := fun _ => l108OutMatchRange) (by simp [l108OutMod]))
+  have hkmap := l108OutKmap_meets (w := w) (D := D)
+    (hpl.get (n := "l108o:kmap") (b := fun i => l108OutKmap (i "l108o:match"))
+      (by simp [l108OutMod])) hmatch
+  have hrShift := l108CylRaysShift_meets (w := w)
+    (hpl.get (n := "l108o:raysShift") (b := fun _ => l108CylRaysShift) (by simp [l108OutMod]))
+  have hrCopy := l108CylRaysCopy_meets
+    (hpl.get (n := "l108o:raysCopy") (b := fun i => l108CylRaysCopy (i "l108o:copy"))
+      (by simp [l108OutMod])) hcopy
+  have hraysW := l108CylRaysW_meets
+    (hpl.get (n := "l108o:raysW")
+      (b := fun i => l108CylRaysW (i "l108o:copy") (i "l108o:raysShift") (i "l108o:raysCopy"))
+      (by simp [l108OutMod])) hcopy hrShift hrCopy
+  have hmark := l108OutMarkList_meets (w := w)
+    (hpl.get (n := "l108o:mark") (b := fun _ => l108OutMarkList) (by simp [l108OutMod]))
+  have hcoll := l108OutCollectMask_meets (w := w)
+    (hpl.get (n := "l108o:collect") (b := fun _ => l108OutCollectMask) (by simp [l108OutMod]))
+  have hzl := l108OutBuildZl_meets
+    (hpl.get (n := "l108o:buildZl")
+      (b := fun i => l108OutBuildZl (i "l108o:copy") (i "l108o:mark") (i "l108o:collect"))
+      (by simp [l108OutMod])) hcopy hmark hcoll
+  have hfind := l108OutFindHole_meets (w := w)
+    (hpl.get (n := "l108o:findHole") (b := fun _ => l108OutFindHole) (by simp [l108OutMod]))
+  have houter := l108OutWriteOuterCell_meets
+    (hpl.get (n := "l108o:outerCell") (b := fun i => l108OutWriteOuterCell (i "l108o:copy"))
+      (by simp [l108OutMod])) hcopy
+  have hhole := l108OutWriteHoleCell_meets
+    (hpl.get (n := "l108o:holeCell") (b := fun i => l108OutWriteHoleCell (i "l108o:copy"))
+      (by simp [l108OutMod])) hcopy
+  have hord := l108OutCopyOrdCells_meets
+    (hpl.get (n := "l108o:copyOrd") (b := fun i => l108OutCopyOrdCells (i "l108o:copy"))
+      (by simp [l108OutMod])) hcopy
+  have hgr := l108OutGlueRend_meets
+    (hpl.get (n := "l108o:glueRend")
+      (b := fun i => l108OutGlueRend (i "l108o:copy") (i "l108o:findHole")
+        (i "l108o:outerCell") (i "l108o:holeCell") (i "l108o:copyOrd"))
+      (by simp [l108OutMod])) hcopy hfind houter hhole hord
+  have hglue := l108OutGlue_meets
+    (hpl.get (n := "l108o:glue")
+      (b := fun i => l108OutGlue (i "l108o:copy") (i "l108o:buildZl") (i "l108o:glueRend"))
+      (by simp [l108OutMod])) hcopy hzl hgr
+  exact l108Out_meets
+    (hpl.get (n := "l108o:entry")
+      (b := fun i => l108Out (i "l108o:kmap") (i "l108o:raysW") (i "l108o:glue"))
+      (by simp [l108OutMod])) hkmap hraysW hglue
+
+end
+
+end MinorDecomp
